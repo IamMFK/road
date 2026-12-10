@@ -325,6 +325,32 @@
       .paint-swatch{background:var(--paint);background-color:var(--paint)!important;width:27px;height:27px;border:2px solid #ffffff70;border-radius:50%;cursor:pointer}
       #garage-start{width:100%}
     </style>
+
+<script>
+(async () => {
+    try {
+        const response = await fetch(
+            './version.json',
+            { cache: 'no-store' }
+        );
+
+        if (!response.ok) return;
+
+        const { version } = await response.json();
+
+        const url = new URL(window.location.href);
+        const currentVersion = url.searchParams.get('v');
+
+        if (currentVersion !== version) {
+            url.searchParams.set('v', version);
+            window.location.replace(url.toString());
+        }
+    } catch (error) {
+        console.warn('Version check failed:', error);
+    }
+})();
+</script>
+
 </head>
 <body>
 
@@ -443,15 +469,7 @@
         <button id="new-run-btn" class="btn">اجرای جدید</button>
     </div>
 </div>
-<script>
-  const GAME_VERSION = '1'; 
-  const url = new URL(window.location.href);
 
-  if (url.searchParams.get('v') !== GAME_VERSION) {
-    url.searchParams.set('v', GAME_VERSION);
-    window.location.replace(url.toString());
-  }
-</script>
 <script>
 (() => {
 
