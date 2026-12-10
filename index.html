@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road | جاده</title><style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #0b0f19;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 1200px;
+            height: 800px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #1e293b;
+            background: #000;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #05050a;
+        }
+        /* نوار رابط کاربری (HUD) */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0) 100%);
+            pointer-events: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            z-index: 5;
+        }
+        .hud-metric {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .hud-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+        .hud-val {
+            font-size: 16px;
+            color: #38bdf8;
+        }
+        .hud-val.money {
+            color: #4ade80;
+        }
+        .bar-container {
+            width: 140px;
+            height: 10px;
+            background: #334155;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+        .bar-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.15s ease-out;
+        }
+        .hp-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .xp-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .fuel-fill { background: linear-gradient(90deg, #eab308, #facc15); }
+
+        /* پاپ‌آپ‌ها و مودال‌ها */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 15, 25, 0.92);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        .overlay.hidden {
+            display: none;
+        }
+        .card-container {
+            display: flex;
+            gap: 16px;
+        }
+        .upgrade-card {
+            background: #1e293b;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 16px;
+            width: 200px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .upgrade-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            border-color: #60a5fa;
+            background: #25334d;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+        }
+        .card-icon {
+            font-size: 28px;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #f1f5f9;
+        }
+        .card-desc {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        /* انتخاب رنگ ماشین */
+        .car-select-container {
+            display: flex;
+            gap: 24px;
+            margin-top: 10px;
+        }
+        .car-option {
+            width: 140px;
+            padding: 16px 12px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s ease;
+        }
+        .car-option:hover {
+            border-color: #38bdf8;
+            transform: translateY(-6px);
+            background: #25334d;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+        }
+        .car-preview-canvas {
+            width: 70px;
+            height: 110px;
+            display: block;
+        }
+        .car-option span {
+            font-size: 14px;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+        }
+        h2 {
+            font-size: 24px;
+            color: #f8fafc;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        p.subtitle {
+            color: #94a3b8;
+            max-width: 580px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .guide-box {
+            /* display: flex; */
+            gap: 15px;
+            background: #1e293b;
+            /* padding: 10px 16px; */
+            border-radius: 8px;
+            font-size: 13px;
+            padding-top:10px;
+        }
+        .guide-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-top:10px;
+        }
+        .pause-badge {
+            background: #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #64748b;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        /* انتخاب درجه سختی */
+        .difficulty-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            width: min(900px, 90%);
+            margin-top: 8px;
+        }
+
+        .difficulty-card {
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 10px;
+            padding: 16px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .difficulty-card:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+            background: #25334d;
+        }
+
+        .difficulty-card-title {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #f8fafc;
+        }
+
+        .difficulty-card-desc {
+            display: block;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 900px) {
+            .difficulty-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    
+        #drive-status { position:absolute; z-index:3; top:17%; left:10%; right:10%; text-align:center; font-weight:bold; color:#fff; text-shadow:0 2px 4px #000; pointer-events:none; }
+        #touch-controls { display:none; position:absolute; z-index:4; bottom:8px; left:8px; direction:ltr; gap:6px; touch-action:none; }
+        #touch-controls button { padding:9px 12px; font-size:18px; touch-action:none; }
+        @media (pointer:coarse) { #touch-controls.active { display:flex; } }
+        #gameover-overlay .btn { margin:4px; }
+
+        #game-container { width:min(1200px,100vw,150dvh);height:auto;aspect-ratio:3/2; }
+        #start-overlay,.overlay { padding:16px; overflow:auto; }
+        #start-overlay { background:radial-gradient(ellipse at 75% 15%,#153a48 0,transparent 55%),linear-gradient(135deg,#09111d,#101f34); }
+        .drive-panel {width:min(550px,100%);margin:auto;padding:clamp(15px,4vw,40px);border:1px solid #355168;border-radius:24px;background:#0d1828;box-shadow:0 18px 50px #0005;text-align:right;}
+        .drive-brand {color:#67e8f9;font-size:.83rem;font-weight:700;}
+        .drive-brand span {color:#49677f;margin:0 5px;}
+        .drive-panel h1 {font-size:clamp(1.6rem,5vw,3.2rem);line-height:1.25;margin-top:.22em;}
+        .drive-lead {color:#cbd5e1;margin:.65em 0 1.25em;line-height:1.65;}
+        #drive-form {display:grid;gap:8px;}
+        #drive-form select {width:100%;padding:10px;border:1px solid #3b536a;border-radius:9px;color:#f8fafc;background:#152539;font:inherit;}
+        .mode-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:5px 0 12px}.mode-choice label{padding:13px;border:1px solid #355168;border-radius:12px;background:#14263a;color:#e2e8f0;cursor:pointer;text-align:center}.mode-choice input{accent-color:#38bdf8;margin-left:7px}.service-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.service-actions #service-all,.service-actions #service-exit{grid-column:1/-1}
+        #drive-form .btn {width:100%;margin-top:5px;}
+        .drive-settings {margin-top:13px;color:#cbd5e1;font-size:.86rem;}
+        .difficulty-container {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(580px,100%);}
+        .difficulty-card {width:auto;min-width:0;padding:11px;}
+        .car-select-container {display:flex;flex-wrap:wrap;justify-content:center;gap:9px;}
+        .overlay :focus-visible {outline:2px solid #67e8f9;outline-offset:3px;}
+        @media(max-width:700px) {body {overflow:auto;} #game-container {width:100vw;height:calc(100vw * 2 / 3);min-height:0;} #hud {padding:5px;gap:5px;flex-wrap:wrap;} #hud .bar-container {width:55px;height:6px;} #hud .hud-val {font-size:10px;} #hud .hud-label {font-size:8px;} .overlay {gap:8px;justify-content:safe center;} #start-overlay {padding:8px;} .car-option {padding:5px;} .car-preview-canvas {max-height:68px;width:auto;} }
+
+        #drive-form .drive-secondary,.drive-secondary { background:#182b3f;color:#dbeafe;border:1px solid #48657c;box-shadow:none; }
+        #enter-service {position:absolute;z-index:8;right:12px;bottom:12px;padding:8px 12px;font-size:14px;}
+        #enter-service.hidden {display:none;}
+        .service-actions {display:grid;gap:8px;}
+        .service-actions .btn:disabled {opacity:.48;cursor:not-allowed;transform:none;}
+        #start-overlay {padding:12px;align-items:stretch;}
+        @media(max-width:700px) {#game-container:has(#start-overlay:not(.hidden)),#game-container:has(#difficulty-overlay:not(.hidden)),#game-container:has(#car-selection-overlay:not(.hidden)) {height:100dvh;} .drive-panel {border-radius:16px;} #enter-service {bottom:4px;right:4px;font-size:11px;} }
+        #career-summary{padding:9px 0;border-top:1px solid #29445a;margin-top:10px;font-size:.8rem;line-height:1.8;color:#93c5fd;}
+        .upgrade-card{min-width:145px;}
+        @media(max-width:700px){.card-container{flex-wrap:wrap;justify-content:center}.upgrade-card{width:min(44%,190px);padding:9px}.difficulty-container{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+      .vehicle-garage{width:min(660px,100%);box-sizing:border-box}
+      #car-selection-overlay{padding:10px;overflow:auto;justify-content:safe center}
+      #vehicle-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+      .vehicle-tile{min-width:0;background:#142336;border:1px solid #38516b;border-radius:12px;color:#dce8f1;font:inherit;padding:5px;cursor:pointer}
+      .vehicle-tile canvas{display:block;width:45px;height:56px;margin:auto}
+      .vehicle-tile[aria-pressed=true],.paint-swatch[aria-pressed=true]{outline:2px solid #67e8f9;outline-offset:1px;background-color:#203b50}
+      .garage-preview{display:grid;grid-template-columns:minmax(85px,174px) 1fr;align-items:center;gap:12px;background:#101e2c;border-radius:12px;padding:8px;margin-bottom:12px}
+      .garage-preview canvas{width:100%;height:auto}
+      #vehicle-detail{font-size:.86rem;margin:5px 0 9px;color:#bfd0df}
+      #paint-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:5px}
+      .paint-swatch{background:var(--paint);background-color:var(--paint)!important;width:27px;height:27px;border:2px solid #ffffff70;border-radius:50%;cursor:pointer}
+      #garage-start{width:100%}
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas" width="1200" height="800"></canvas>
+
+    <div id="drive-status" role="status"></div>
+    
+    <div id="touch-controls" aria-label="کنترل رانندگی"><button data-key="ArrowLeft">←</button><button data-key="ArrowUp" aria-label="گاز">↑ گاز</button><button data-key="ArrowDown" aria-label="ترمز">↓ ترمز</button><button data-key="ArrowRight">→</button><button id="touch-pause" aria-label="مکث">Ⅱ</button></div>
+    <button id="enter-service" class="btn hidden" type="button">ورود به توقفگاه · E</button>
+    <div id="service-overlay" class="overlay hidden" dir="rtl">
+      <section class="drive-panel"><div class="drive-brand">توقفگاه جاده‌ای</div><h2>تعمیر و سوخت‌گیری</h2>
+      <p class="drive-lead" id="service-info"></p>
+      <div class="service-actions"><button class="btn" id="service-fuel">سوخت‌گیری</button><button class="btn" id="service-fix">تعمیر بدنه</button><button class="btn" id="service-engine">ارتقای موتور</button><button class="btn" id="service-handling">ارتقای فرمان</button><button class="btn" id="service-armor">تقویت بدنه</button><button class="btn" id="service-all">انجام همه خدمات موردنیاز</button><button class="btn drive-secondary" id="service-exit">بازگشت به جاده</button></div></section>
+    </div>
+    <!-- نوار HUD -->
+    <div id="hud">
+        <div class="hud-metric">
+            <span class="hud-label">وضعیت</span>
+            <span id="hud-phase" class="hud-val">مرحله ۱</span>
+        </div>
+        <div class="hud-metric">
+            <span class="hud-label">سرمایه (تومان)</span>
+            <span id="hud-money" class="hud-val money">۰</span>
+        </div>
+        <div class="hud-metric">
+            <span class="hud-label" id="hud-hp-label">سلامت بدنه ۲۰۶</span>
+            <div class="bar-container">
+                <div id="hud-hp-bar" class="bar-fill hp-fill"></div>
+            </div>
+        </div>
+        <!-- نوار سوخت فاز ۲ -->
+        <div class="hud-metric" id="hud-fuel-group" style="display: none;">
+            <span class="hud-label" id="hud-fuel-label">میزان بنزین</span>
+            <div class="bar-container">
+                <div id="hud-fuel-bar" class="bar-fill fuel-fill"></div>
+            </div>
+        </div>
+        <div class="hud-metric">
+            <span class="hud-label" id="hud-xp-label">پیشرفت مسافت مرحله</span>
+            <div class="bar-container">
+                <div id="hud-xp-bar" class="bar-fill xp-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+        <div class="hud-metric">
+            <span class="hud-label" id="hud-level-label">مرحله فعلی</span>
+            <span id="hud-level" class="hud-val">۱</span>
+        </div>
+    </div>
+
+    <!-- منوی شروع -->
+    <div id="start-overlay" class="overlay">
+        <main class="drive-panel" dir="rtl">
+          <div class="drive-brand">Road <span> / </span> جاده</div>
+          <h1>جاده</h1>
+          <p class="drive-lead"> وارد جاده شو؛ مسیرهای متنوع، ترافیک زنده و چالش‌های تازه منتظر تو هستند.</p>
+          <form id="drive-form">
+            <div class="mode-field">حالت بازی</div>
+            <div class="mode-choice"><label><input type="radio" name="run-mode" value="route" checked> سفر جاده‌ای</label><label><input type="radio" name="run-mode" value="endless"> بقای بی‌پایان</label></div>
+            <button id="quick-start" class="btn" type="button">شروع رانندگی</button>
+            <button id="start-btn" class="btn drive-secondary" type="button">انتخاب سختی، وسیله و رنگ</button>
+          </form>
+          <p id="career-summary" class="drive-settings">پیشرفت ذخیره‌شده: هنوز سفری ثبت نشده است.</p>
+        </main>
+    </div>
+
+
+    <!-- انتخاب درجه سختی -->
+    <div id="difficulty-overlay" class="overlay hidden">
+        <h2>درجه سختی را انتخاب کنید</h2>
+        <div class="difficulty-container">
+            <div class="difficulty-card" data-difficulty="easy">
+                <span class="difficulty-card-title">آسان</span>
+                <span class="difficulty-card-desc">ترافیک سبک‌تر، سوخت ارزان‌تر و آسیب کمتر</span>
+            </div>
+        
+        
+            <div class="difficulty-card" data-difficulty="medium">
+                <span class="difficulty-card-title">متوسط</span>
+                <span class="difficulty-card-desc">تجربه متعادل برای همه</span>
+            </div>
+        
+        
+            <div class="difficulty-card" data-difficulty="hard">
+                <span class="difficulty-card-title">سخت</span>
+                <span class="difficulty-card-desc">ترافیک سخت‌تر، سوخت گران‌تر و آسیب بیشتر</span>
+            </div>
+        </div>
+        </div>
+
+    <!-- منوی Pause -->
+    <div id="pause-overlay" class="overlay hidden">
+        <h2>بازی متوقف شد (PAUSE)</h2>
+        <p class="subtitle">برای ادامه بازی، کلید <span class="pause-badge">Space</span> یا دکمه زیر را فشار دهید.</p>
+        <button id="resume-btn" class="btn">ادامه بازی</button>
+        <button id="mute-drive" class="btn drive-secondary" type="button" aria-pressed="false">بی‌صدا</button>
+    </div>
+
+    <div id="car-selection-overlay" class="overlay hidden" dir="rtl">
+      <section class="drive-panel vehicle-garage" aria-labelledby="garage-title">
+        <div class="drive-brand">گاراژ جاده</div><h2 id="garage-title">وسیله‌ات را انتخاب کن</h2>
+        <div id="vehicle-picker" role="group" aria-label="نوع وسیله"></div>
+        <div class="garage-preview"><canvas id="vehicle-preview" width="174" height="154" aria-hidden="true"></canvas>
+          <div><strong id="vehicle-name"></strong><p id="vehicle-detail"></p><div id="paint-picker" role="group" aria-label="رنگ بدنه"></div><small id="paint-name"></small></div>
+        </div>
+        <button id="garage-start" class="btn" type="button">شروع رانندگی</button>
+      </section>
+    </div>
+
+    <!-- گیم اوور -->
+    <div id="gameover-overlay" class="overlay hidden">
+        <h2 style="color: #ef4444;">نتیجه سفر</h2>
+        <p class="subtitle" id="gameover-msg">شکست خوردید!</p>
+        <p id="run-summary" class="subtitle"></p>
+        <button id="restart-btn" class="btn">تلاش دوباره از این مرحله</button>
+        <button id="new-run-btn" class="btn">اجرای جدید</button>
+    </div>
+</div>
+<script>
+  const GAME_VERSION = '1'; 
+  const url = new URL(window.location.href);
+
+  if (url.searchParams.get('v') !== GAME_VERSION) {
+    url.searchParams.set('v', GAME_VERSION);
+    window.location.replace(url.toString());
+  }
+</script>
+<script>
+(() => {
+
+    // ==========================================
+    // تنظیمات قابل کنترل بازی و درجه‌های سختی
+    // برای تغییر بالانس بازی، مقادیر این بخش را تغییر دهید.
+    // ==========================================
+    const GAME_CONFIG = {
+        general: {
+            maxCarHealth: 100,          // حداکثر جان خودروی بازیکن در فاز ۲
+            maxFuel: 100,               // حداکثر ظرفیت باک سوخت خودرو در فاز ۲
+            stageGoalDistance: 5000,    // مسافت لازم برای اتمام هر مرحله در فاز ۲
+		ui : {
+            diamondSizeMultiplier : 1,      // ضریب  اندازه نمایش الماس 
+			expenseDailySizeMultiplier : 1, // ضریب اندازه نمایش هزینه روزمره 
+			expenseDentalSizeMultiplier : 1 // ضریب اندازه نمایش هزینه دندان‌پزشکی  
+		},
+        },
+
+        phase2: {
+            laneWidth: 150,             // عرض هر لاین حرکت در جاده (پیکسل)
+            roadSpeed: 4.5,             // سرعت پایه اسکرول جاده به سمت پایین
+            roadSpeedPerStage: 0.25,    // افزایش سرعت اسکرول جاده به ازای هر مرحله
+
+            carController: {
+                x: null,                         // موقعیت افقی پیش‌فرض ماشین (در شروع مقداردهی می‌شود)
+                y: 660,                          // موقعیت عمودی اولیه قرارگیری ماشین روی صفحه
+                maxSpeedX: 7.2,                  // حداکثر سرعت حرکت افقی (بین لاین‌ها)
+                maxSpeedY: 6.0,                  // حداکثر سرعت حرکت عمودی (عقب و جلو)
+                accelX: 0.85,                    // شتاب افقی هنگام فشردن کلیدهای چپ/راست
+                accelY: 0.75,                    // شتاب عمودی هنگام فشردن کلیدهای بالا/پایین
+                friction: 0.84,                  // ضریب اصطکاک و ترمز تدریجی خودرو
+                width: 44,                       // عرض بدنه خودروی بازیکن
+                height: 76,                      // طول بدنه خودروی بازیکن
+                initialInvulnerableFrames: 60    // فریم‌های ایمنی و عدم آسیب‌پذیری در ابتدای فاز ۲
+            },
+
+            lanePenalty: 50_000,                // مبلغ جریمه ریالی رانندگی روی خطوط ممتد
+            lanePenaltyIntervalFrames: 60,      // فاصله زمانی اعمال مجدد جریمه خطوط (بر حسب فریم)
+            laneLineDetectionThreshold: 0.18,   // حساسیت و آستانه تشخیص رد شدن از روی خطوط بین لاین‌ها
+
+            traffic: {
+                baseSpawnChance: 0.012,               // احتمال پایه ظاهر شدن ماشین ترافیک در هر فریم
+                spawnChancePerStage: 0.005,           // افزایش شانس اسپاون ترافیک به ازای هر مرحله
+                width: 44,                            // عرض بدنه ماشین‌های ترافیک
+                height: 76,                           // طول بدنه ماشین‌های ترافیک
+                minSpeed: 2.0,                        // حداقل سرعت حرکت ماشین‌های ترافیک
+                randomSpeedRange: 2.2,                // بازه تصادفی اضافه شونده به حداقل سرعت ترافیک
+                initialLaneChangeMinFrames: 52,      // حداقل فریم لازم قبل از اولین تلاش ماشین برای تغییر لاین
+                initialLaneChangeRandomFrames: 78,   // بازه تصادفی فریم اضافه شونده به اولین تغییر لاین
+                nextLaneChangeMinFrames: 100,         // حداقل فریم فاصله بین تغییر لاین‌های بعدی
+                nextLaneChangeRandomFrames: 110,      // بازه تصادفی فریم اضافه شونده به تغییر لاین‌های بعدی
+                laneChangeChance: 0.65,               // احتمال اقدام به تغییر لاین پس از رسیدن زمان موعود
+                laneChangeSpeed: 2.2,                 // سرعت حرکت عرضی ماشین‌ها هنگام جابه‌جایی بین لاین‌ها
+                collisionDamage: 25,                  // مقدار خسارت کسر شده از جان ماشین در صورت تصادف
+                collisionInvulnerableFrames: 65,      // مدت فریم ایمنی پس از تصادف (چشمک‌زن شدن)
+                spawnY: -90,                          // موقعیت Y بالای صفحه برای اسپاون ماشین‌های ترافیک
+                despawnY: 100,                        // فاصله بعد از خروج از پایین صفحه برای حذف ماشین از حافظه
+                crowdedDistanceY: 170,                // حداقل فاصله مجاز عمودی با سایر ماشین‌ها موقع اسپاون
+                crowdedDistanceX: 40                  // حداقل فاصله مجاز افقی با سایر ماشین‌ها موقع اسپاون
+            },
+
+            pickups: {
+                spawnChance: 0.032,       // احتمال ظاهر شدن یک آیتم (جم/بنزین) در هر فریم
+                fuelChance: 0.32,         // احتمال اینکه آیتم اسپاون‌شده گالن سوخت باشد (بقیه الماس هستند)
+                fuelValue: 40,            // میزان بنزین اضافه شده به باک پس از گرفتن گالن
+                gemMin: 300_000,          // حداقل ارزش تومانی الماس‌های کف جاده
+                gemRandomRange: 400_000,  // بازه تصادفی اضافه شونده به ارزش الماس در جاده
+                gemRadius: 12,            // شعاع برخورد و اندازه بصری الماس
+                fuelRadius: 14,           // شعاع برخورد و اندازه بصری گالن بنزین
+                spawnY: -30,              // موقعیت عمودی بالای صفحه برای اسپاون آیتم‌ها
+                despawnMargin: 50,        // فاصله بعد از خروج از پایین صفحه برای حذف آیتم
+                magnetRange: 160,         // شعاع جذب آیتم‌ها به سمت خودرو توسط آهنربا
+                magnetSpeed: 7.5          // سرعت پرواز آیتم به سمت ماشین هنگام جذب شدن
+            },
+
+            phase2DistancePerRoadSpeed: 0.1,    // ضریب تبدیل سرعت حرکت جاده به متراژ پیموده‌شده
+            pickupMovementMultiplier: 0.85,    // ضریب سرعت حرکت آیتم‌ها به سمت پایین نسبت به سرعت جاده
+            roadStripeLength: 40               // طول هر قطعه از خط‌چین‌های وسط جاده
+        },
+
+        upgrades: {
+            phase2ArmorFrames: 180               // مدت زمان فعال بودن زره و شکست‌ناپذیری در فاز ۲ (تعداد فریم)
+        },
+
+        difficulty: {
+            easy: {
+                name: 'آسان',                             // نام نمایشی درجه سختی
+                gemValueMultiplier: 1.5,
+                fuelCost: 50000,
+                penaltyMultiplier: 0.5,
+                obstacleDamageMultiplier: 0.5,
+                fuelConsumptionMultiplier: 0.65,
+                trafficDensityMultiplier: 0.55,
+                trafficSpeedMultiplier: 1,
+                trafficLaneChangeSpeedMultiplier: 1,
+                trafficLaneChangeEnabled: true,           // تغییر لاین در سختی آسان هم فعال است
+                playerSpeedMultiplier: 1,
+                playerAccelerationMultiplier: 1,
+            },
+            medium: {
+                name: 'متوسط',                            // نام نمایشی درجه سختی
+                gemValueMultiplier: 1,
+                fuelCost: 350000,
+                penaltyMultiplier: 1,
+                obstacleDamageMultiplier: 1,
+                fuelConsumptionMultiplier: 1,
+                trafficDensityMultiplier: 1,
+                trafficSpeedMultiplier: 1,
+                trafficLaneChangeSpeedMultiplier: 1,
+                trafficLaneChangeEnabled: true,           // فعال بودن قابلیت تغییر لاین ماشین‌های ترافیک
+                playerSpeedMultiplier: 1,
+                playerAccelerationMultiplier: 1,
+            },
+            hard: {
+                name: 'سخت',                              // نام نمایشی درجه سختی
+                gemValueMultiplier: 0.9,
+                fuelCost: 450000,
+                penaltyMultiplier: 1.35,
+                obstacleDamageMultiplier: 1.35,
+                fuelConsumptionMultiplier: 1.2,
+                trafficDensityMultiplier: 1.5,
+                trafficSpeedMultiplier: 1.15,
+                trafficLaneChangeSpeedMultiplier: 1.35,
+                trafficLaneChangeEnabled: true,           // فعال بودن قابلیت تغییر لاین ماشین‌های ترافیک
+                playerSpeedMultiplier: 1,
+                playerAccelerationMultiplier: 1,
+            },
+            impossible: {
+                name: 'غیر قابل بازی',                   // نام نمایشی درجه سختی
+                gemValueMultiplier: 1,
+                fuelCost: 350000,
+                penaltyMultiplier: 1,
+                obstacleDamageMultiplier: 1,
+                fuelConsumptionMultiplier: 1.55,
+                trafficDensityMultiplier: 1,
+                trafficSpeedMultiplier: 1,
+                trafficLaneChangeSpeedMultiplier: 1,
+                trafficLaneChangeEnabled: true,           // فعال بودن قابلیت تغییر لاین ماشین‌های ترافیک
+                playerSpeedMultiplier: 1,
+                playerAccelerationMultiplier: 1,
+            }
+        }
+    };
+
+
+    let selectedDifficulty = 'medium';
+
+    function getDifficultyConfig() {
+        return GAME_CONFIG.difficulty[selectedDifficulty];
+    }
+
+    function applyDifficultySettings() {
+        CarController.maxSpeedX = GAME_CONFIG.phase2.carController.maxSpeedX * getDifficultyConfig().playerSpeedMultiplier;
+        CarController.maxSpeedY = GAME_CONFIG.phase2.carController.maxSpeedY * getDifficultyConfig().playerSpeedMultiplier;
+        CarController.accelX = GAME_CONFIG.phase2.carController.accelX * getDifficultyConfig().playerAccelerationMultiplier;
+        CarController.accelY = GAME_CONFIG.phase2.carController.accelY * getDifficultyConfig().playerAccelerationMultiplier;
+    }
+
+
+    // ==========================================
+    // سیستم صوت مصنوعی (Web Audio API)
+    // ==========================================
+    const AudioEngine = {
+        ctx: null,
+        init() {
+            if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+        playShoot() {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(480, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.08);
+        },
+        playHit() {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.14);
+            gain.gain.setValueAtTime(0.28, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.14);
+        },
+        playGem() {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, this.ctx.currentTime);
+            osc.frequency.setValueAtTime(880, this.ctx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.15);
+        },
+        playFuel() {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.2);
+        },
+        playExpense() {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, this.ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(90, this.ctx.currentTime + 0.18);
+            gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.18);
+        },
+        playLevelUp() {
+            if (!this.ctx) return;
+            const freqs = [330, 392, 493.88, 659.25];
+            freqs.forEach((f, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = f;
+                gain.gain.setValueAtTime(0.18, this.ctx.currentTime + i * 0.08);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + i * 0.08 + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + i * 0.08);
+                osc.stop(this.ctx.currentTime + i * 0.08 + 0.14);
+            });
+        }
+    };
+
+    // ==========================================
+    // وضعیت اصلی بازی
+    // ==========================================
+    // بوم اصلی بازی برای رسم محیط و خودروها
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let gameState = 'START';
+    let stagePhase2 = 1;
+    let money = 0;
+    let screenShake = 0;
+
+    let carHealth = GAME_CONFIG.general.maxCarHealth;
+
+    let carFuel = GAME_CONFIG.general.maxFuel;
+
+    const activeKeys = {};
+    const ui = id => document.getElementById(id);
+    const prefs = {
+        get(k, fallback) { try { return JSON.parse(localStorage.getItem('drive:'+k)) ?? fallback; } catch { return fallback; } },
+        set(k, v) { try { localStorage.setItem('drive:'+k, JSON.stringify(v)); } catch {} }
+    };
+    let muted=prefs.get('mute-drive',false);
+    const muteButton=ui('mute-drive');
+    function syncMute(){
+        muteButton.setAttribute('aria-pressed',String(muted));
+        muteButton.textContent=muted?'روشن کردن صدا':'بی‌صدا';
+    }
+    muteButton.onclick=()=>{muted=!muted;prefs.set('mute-drive',muted);syncMute();if(!muted){try{AudioEngine.init();}catch{}}};
+    syncMute();
+    const speedMode=true;
+    let mode='route', throttle=0, driveSeed=1, rng=1;
+    let ticks = 0, trafficWait = 60, itemWait = 95, totalDistance = 0, crashes = 0, spentFuel = 0;
+    let assisted = false, noticeUntil = 0, countdown = 0;
+    let engineBonus=0, handlingBonus=0, armorBonus=0, magnetBonus=0, gemCount=0, stageClean=0;
+    const routeNames = ['خروج از شهر','کمربندی شمالی','بزرگراه ساحلی','گردنه کوهستانی','جاده جنگلی','دشت‌های مرتفع','مسیر کویری','جاده ساحلی','تونل بین‌شهری','گردنه برفی','جاده روستایی','ورودی مقصد'];
+    const career = {runs:0, totalDistance:0, bestScore:0, gems:0, unlockedStage:1};
+    const permanentUpgrades = {engine:0,handling:0,armor:0};
+    try { Object.assign(permanentUpgrades, JSON.parse(localStorage.getItem('drive:upgrades')||'{}')); } catch {}
+    function savePermanentUpgrades(){try{localStorage.setItem('drive:upgrades',JSON.stringify(permanentUpgrades));}catch{}}
+    function applyPermanentUpgrades(){engineBonus=Math.min(.30,permanentUpgrades.engine*.06);handlingBonus=Math.min(.5,permanentUpgrades.handling*.12);armorBonus=Math.min(.6,permanentUpgrades.armor*.15);}
+    try { Object.assign(career, JSON.parse(localStorage.getItem('drive:career')||'{}')); } catch {}
+    function saveCareer(){ try{localStorage.setItem('drive:career',JSON.stringify(career));}catch{} updateCareerUI(); }
+    function updateCareerUI(){ const el=ui('career-summary'); if(el) el.textContent=`سفرها: ${career.runs}  ·  مسافت کل: ${Math.floor(career.totalDistance).toLocaleString('fa-IR')}  ·  بهترین امتیاز: ${career.bestScore.toLocaleString('fa-IR')}  ·  مرحله بازشده: ${career.unlockedStage}`; }
+    updateCareerUI();
+    let serviceFuelBought=0, stationUsed=false, serviceReady=false, routeEvents=new Set(), tankBonus=0, ghostTrail=[], trace=[], playTick=0;
+    let engine=null, engineGain=null, padPause=false;
+    const savedKeys = prefs.get('bindings', {});
+    const keys = {up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD', ...savedKeys};
+    const recordKey = () => `record:${mode}:${selectedDifficulty}:${speedMode}`;
+    function updateEngine() {
+        const active=gameState==='PLAYING' && !muted && AudioEngine.ctx;
+        if (!active && !engineGain) return;
+        try {
+            if (!engine) {const c=AudioEngine.ctx; engine=c.createOscillator(); engineGain=c.createGain();engine.type='triangle';engineGain.gain.value=0;engine.connect(engineGain);engineGain.connect(c.destination);engine.start();}
+            const now=AudioEngine.ctx.currentTime;
+            engine.frequency.setTargetAtTime(62*(1+throttle)+(stagePhase2-1)*2,now,.08);
+            engineGain.gain.setTargetAtTime(active ? .037 : 0,now,.06);
+        } catch {}
+    }
+    function readPad() { try { const pad=Array.from(navigator.getGamepads?.() ?? []).find(Boolean); const down=!!pad?.buttons[9]?.pressed; if(down&&!padPause) togglePause(); padPause=down;return pad; } catch { return null; } }
+    let currentPad=null;
+    function routeService() {
+        const n=getLaneCount(stagePhase2);
+        const segment=phase2Distance>=2050 && phase2Distance<3400;
+        serviceReady=segment && !stationUsed && Math.abs(CarController.x-getLaneCenterX(n-1,n))<48;
+    }
+    const SERVICE_PRICES={engine:1800000,handling:1400000,armor:1600000};
+    function serviceFuelAmount(){
+        return Math.max(0,Math.min(mode==='endless'?45-serviceFuelBought:Infinity,100+tankBonus-carFuel));
+    }
+    function addServiceFuel(){const amount=serviceFuelAmount();carFuel+=amount;serviceFuelBought+=amount;}
+    function serviceCost(kind) {
+        if(kind==='fuel') return Math.ceil(getDifficultyConfig().fuelCost*serviceFuelAmount()/55);
+        if(kind==='fix') return Math.ceil(getDifficultyConfig().fuelCost*Math.max(0,100-carHealth)/115);
+        return SERVICE_PRICES[kind];
+    }
+    function serviceNeeded(kind){
+        if(kind==='fuel') return serviceFuelAmount()>.1;
+        if(kind==='fix') return carHealth<100;
+        if(kind==='engine') return permanentUpgrades.engine<5;
+        if(kind==='handling') return permanentUpgrades.handling<4;
+        if(kind==='armor') return permanentUpgrades.armor<4;
+        return false;
+    }
+    function performService(kind){
+        if(!serviceNeeded(kind)) return;
+        const cost=serviceCost(kind); if(money<cost) return;
+        money-=cost;
+        if(kind==='fuel'){addServiceFuel();driveAudio('playFuel');}
+        else if(kind==='fix'){carHealth=100;}
+        else {permanentUpgrades[kind]++;savePermanentUpgrades();applyPermanentUpgrades();}
+        serviceRefresh();updateHUD();
+    }
+    function serviceRefresh() {
+        text('service-info',`موجودی: ${Math.floor(money).toLocaleString('fa-IR')} تومان · ${mode==='endless'?'یک مراجعه به هر توقفگاه؛ حداکثر ۴۵ واحد سوخت با پرداخت هزینه.':'خدمات فقط در توقفگاه انجام می‌شوند.'}`);
+        const rows=[['service-fuel','fuel','سوخت‌گیری'],['service-fix','fix','تعمیر بدنه'],['service-engine','engine','ارتقای موتور'],['service-handling','handling','ارتقای فرمان'],['service-armor','armor','تقویت بدنه']];
+        let total=0, any=false;
+        for(const [id,kind,label] of rows){const cost=serviceCost(kind),needed=serviceNeeded(kind);if(needed){total+=cost;any=true;}text(id,`${label} · ${needed?cost.toLocaleString('fa-IR')+' تومان':'تکمیل شده'}`);ui(id).disabled=!needed||money<cost;ui(id).onclick=()=>{if(gameState==='SERVICE')performService(kind);};}
+        text('service-all',`انجام همه خدمات موردنیاز · ${total.toLocaleString('fa-IR')} تومان`);
+        ui('service-all').disabled=!any||money<total;
+        ui('service-all').onclick=()=>{if(gameState!=='SERVICE'||ui('service-all').disabled)return;money-=total;addServiceFuel();carHealth=100;for(const k of ['engine','handling','armor'])if(serviceNeeded(k))permanentUpgrades[k]++;savePermanentUpgrades();applyPermanentUpgrades();driveAudio('playFuel');serviceRefresh();updateHUD();};
+    }
+    function openService() {
+        if (!serviceReady || gameState!=='PLAYING') return;
+        gameState='SERVICE';clearKeys();serviceFuelBought=0;stationUsed=true;serviceReady=false;
+        serviceRefresh();ui('service-overlay').classList.remove('hidden');ui('service-exit').focus();
+    }
+    ui('enter-service').onclick=openService;
+    ui('service-exit').onclick=()=>{ui('service-overlay').classList.add('hidden');if(mode==='route')CarController.invulnerableTimer=Math.max(90,CarController.invulnerableTimer);clearKeys();gameState='PLAYING';};
+    ui('quick-start').onclick=()=>{
+        selectedDifficulty='medium';ui('start-overlay').classList.add('hidden');
+        if (!muted) { try { AudioEngine.init(); } catch {} }
+        window.startPhase2WithCar('#f8fafc','hatch');
+    };
+    function trackRoute() {
+        if (mode!=='route') return;
+        const trigger=(id,distance,fn)=>{if(phase2Distance>=distance&&!routeEvents.has(id)){routeEvents.add(id);fn();}};
+        trigger('intro',100,()=>hint('به مسیر پیش رو توجه کن و برای توقفگاه آماده باش.',150));
+        trigger('station',1880,()=>hint('توقفگاه جلوتر؛ لاین راست + دکمهٔ ورود یا E',250));
+        trigger('bonus',3850,()=>{
+            const n=getLaneCount(stagePhase2,-30), lane=stagePhase2%2===0?n-1:0;
+            phase2Pickups.push({lane,x:getLaneCenterX(lane,n,-30),y:-30,radius:16,type:'GEM',val:getDifficultyConfig().fuelCost*2});
+            hint('الماس پاداش در '+(lane===0?'لاین چپ':'لاین راست'),180);
+        });
+    }
+
+    function randomDrive() { rng = (Math.imul(1664525, rng) + 1013904223) >>> 0; return rng / 4294967296; }
+    function text(id, value) { const el = ui(id); if (el.textContent !== String(value)) el.textContent = value; }
+    function hint(message, duration=120) { text('drive-status',message); noticeUntil=ticks+duration; }
+    function clearKeys() { for (const key of Object.keys(activeKeys)) delete activeKeys[key]; }
+    function driveAudio(event) { if (!muted) { try { AudioEngine[event](); } catch {} } }
+    function onFocusLost() {
+        //  clearKeys(); if (gameState === 'PLAYING') togglePause(); 
+        }
+    window.addEventListener('blur', onFocusLost);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) onFocusLost(); });
+    ui('touch-pause').onclick = () => togglePause();
+    document.querySelectorAll('[data-key]').forEach(button => {
+        const key = button.dataset.key;
+        button.onpointerdown = e => { e.preventDefault(); button.setPointerCapture(e.pointerId); activeKeys[key] = true; };
+        for (const event of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(event, () => delete activeKeys[key]);
+    });
+    document.querySelectorAll('.difficulty-card,.car-option').forEach(el => {
+        el.tabIndex=0; el.setAttribute('role','button');
+        el.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); el.click(); } });
+    });
+
+    function togglePause() {
+        if (gameState === 'PLAYING') {
+            clearKeys();
+            gameState = 'PAUSED';
+            document.getElementById('pause-overlay').classList.remove('hidden');
+        } else if (gameState === 'PAUSED') {
+            gameState = 'PLAYING';
+            document.getElementById('pause-overlay').classList.add('hidden');
+        }
+    }
+
+    window.addEventListener('keydown', e => {
+        const code = e.code;
+        if (code==='KeyE' && serviceReady && gameState==='PLAYING') { e.preventDefault(); openService(); return; }
+        const key = e.key.toLowerCase();
+        
+        if ((code === 'Space' || key === ' ') && !e.target.closest?.('button,select,input,[role=button]')) {
+            e.preventDefault();
+            if (e.repeat) return;
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                togglePause();
+                return;
+            }
+        }
+
+        activeKeys[code] = true;
+        activeKeys[key] = true;
+
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code) || ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+            e.preventDefault();
+        }
+    });
+
+    window.addEventListener('keyup', e => {
+        delete activeKeys[e.code];
+        delete activeKeys[e.key.toLowerCase()];
+    });
+
+    document.getElementById('resume-btn').addEventListener('click', () => {
+        if (gameState === 'PAUSED') togglePause();
+    });
+
+    function isActionActive(action) {
+        const arrows={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
+        const idx={up:12,down:13,left:14,right:15}[action];
+        const axis=currentPad?.axes?.[idx<14?1:0] ?? 0;
+        return activeKeys[keys[action]] || activeKeys[arrows[action]] || !!currentPad?.buttons[idx]?.pressed || axis*(idx%2===0?-1:1)>.34;
+    }
+
+    // ==========================================
+    // سیستم ذرات (Particles)
+    // ==========================================
+    const particles = [];
+    function spawnParticles(x, y, color, count = 8, speed = 2) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * speed + 0.5;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * velocity,
+                vy: Math.sin(angle) * velocity,
+                color,
+                alpha: 1,
+                life: 0.03 + Math.random() * 0.02,
+                size: Math.random() * 3 + 2
+            });
+        }
+    }
+
+    function updateParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= p.life;
+            if (p.alpha <= 0) particles.splice(i, 1);
+        }
+    }
+
+    function drawParticles() {
+        particles.forEach(p => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+    }
+
+    // ==========================================
+    // رندر خودرو پژو ۲۰۶
+    // ==========================================
+    const CarSprites = { white: null, black: null, red: null };
+
+    const vehicleCatalog = {
+        hatch: ['پژو ۲۰۶','هاچ‌بک جمع‌وجور و انتخاب کلاسیک',44,76],
+        motorcycle: ['موتورسیکلت','باریک‌ترین وسیله؛ رد شدن از فاصله‌ها راحت‌تر است',26,60],
+        sedan: ['سدان','بدنهٔ کشیده با صندوق عقب مجزا',48,88],
+        coupe: ['کوپه','عرض بیشتر و طول کمتر از سدان',52,78],
+        van: ['ون','بدنهٔ پهن با سقف بلند و یکپارچه',54,93],
+        truck: ['کامیون','بزرگ‌ترین انتخاب؛ برای عبور فضای بیشتری لازم دارد',63,112]
+    };
+    const paints=[['سفید صدفی','#f8fafc'],['مشکی گرافیتی','#24354a'],['قرمز','#dc2626'],['آبی','#0ea5e9'],['سبز','#16a34a'],['زرد','#eab308'],['بنفش','#a855f7']];
+    let garageKind='hatch',garagePaint=0,chosenVehicle='hatch';
+    function refreshGarage(){
+        const [label,detail,w,h]=vehicleCatalog[garageKind];
+        const canvas=ui('vehicle-preview'), g=canvas.getContext('2d');
+        g.clearRect(0,0,canvas.width,canvas.height);
+        drawVehicle(g,'hatch'===garageKind?'car':garageKind,87,77,w*126/h,126,paints[garagePaint][1]);
+        text('vehicle-name',label);text('vehicle-detail',detail);text('paint-name',paints[garagePaint][0]);
+        for(const [id,button] of vehicleButtons)button.setAttribute('aria-pressed',String(id===garageKind));
+        paintButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===garagePaint)));
+    }
+    const vehicleButtons=Object.entries(vehicleCatalog).map(([id,[label,,w,h]])=>{
+        const button=document.createElement('button'), preview=document.createElement('canvas'), caption=document.createElement('span');
+        button.type='button';button.className='vehicle-tile';preview.width=76;preview.height=94;preview.setAttribute('aria-hidden','true');caption.textContent=label;
+        button.appendChild(preview);button.appendChild(caption);ui('vehicle-picker').appendChild(button);
+        drawVehicle(preview.getContext('2d'),id==='hatch'?'car':id,38,47,w*72/h,72,'#9db4cf');
+        button.onclick=()=>{garageKind=id;refreshGarage();};return [id,button];
+    });
+    const paintButtons=paints.map(([label,color],i)=>{
+        const button=document.createElement('button');button.type='button';button.className='paint-swatch';button.style.setProperty('--paint',color);button.setAttribute('aria-label',label);button.title=label;
+        ui('paint-picker').appendChild(button);button.onclick=()=>{garagePaint=i;refreshGarage();};return button;
+    });
+    ui('garage-start').onclick=()=>window.startPhase2WithCar(paints[garagePaint][1],garageKind);
+    refreshGarage();
+
+    let chosenCarColor = '#dc2626';
+
+    // World distance at each screen row. Road, traffic and hit boundaries share it.
+    const roadDatum = 610;
+    const roadAtY = y => phase2Distance + (roadDatum-y)*GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
+    const easeRoad = t => { t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); };
+    const roadWindow = (d,a,b,fade) => easeRoad((d-a)/fade)*easeRoad((b-d)/fade);
+    function roadShape(y=CarController.y, stage=stagePhase2) {
+        let d=roadAtY(y), curve=d;
+        if(mode==='endless'){
+            const length=GAME_CONFIG.general.stageGoalDistance;
+            // Before the starting point, extend the first section rather than wrapping to the final one.
+            const world=totalDistance+d-phase2Distance;
+            const offset=world<0?0:Math.floor(d/length);
+            stage=((stagePhase2-1+offset)%routeNames.length+routeNames.length)%routeNames.length+1;
+            d-=offset*length;
+            curve=world;
+        }
+        const town=[1,5,11,12].includes(stage);
+        const circle=town ? roadWindow(d,1118,1182,25) : 0;
+        const narrow=roadWindow(d,440,1330,95)+roadWindow(d,4090,4770,100);
+        const wide=roadWindow(d,1520,3600,105);
+        const lanes=3-narrow+wide;
+        const w=GAME_CONFIG.phase2.laneWidth*(1+.075*Math.sin(curve*.00023+(mode==='route'?stage*.85:0)));
+        const center=canvas.width/2+Math.sin(curve*.00042+(mode==='route'?stage*.72:0))*34+Math.sin(curve*.00019)*16+circle*192;
+        const left=center-w*(1.5-narrow*.42)-wide*w*.33;
+        return {left,right:left+lanes*w,w,lanes:Math.max(2,Math.floor(lanes+1e-5)),circle,d,stage};
+    }
+    function getLaneCount(stage,y=CarController.y) { return roadShape(y,stage).lanes; }
+    function getLaneWidth() { return roadShape().w; }
+    function getRoadBounds() { return roadShape(); }
+    function getLaneCenterX(lane, totalLanes, y=CarController.y) {
+        const r=roadShape(y);
+        return r.left+(Math.max(0,Math.min(lane,r.lanes-1))+.5)*r.w;
+    }
+
+    // کنترل ماشین با فیزیک و حرکت ۴ جهته
+    // کنترل حرکت چهارجهته پژو ۲۰۶ بازیکن
+    const CarController = {
+        x: canvas.width / 2,
+        y: GAME_CONFIG.phase2.carController.y,
+        vx: 0,
+        vy: 0,
+        maxSpeedX: GAME_CONFIG.phase2.carController.maxSpeedX * getDifficultyConfig().playerSpeedMultiplier,
+        maxSpeedY: GAME_CONFIG.phase2.carController.maxSpeedY * getDifficultyConfig().playerSpeedMultiplier,
+        accelX: GAME_CONFIG.phase2.carController.accelX * getDifficultyConfig().playerAccelerationMultiplier,
+        accelY: GAME_CONFIG.phase2.carController.accelY * getDifficultyConfig().playerAccelerationMultiplier,
+        friction: GAME_CONFIG.phase2.carController.friction,
+        tiltAngle: 0,
+        width: GAME_CONFIG.phase2.carController.width,
+        height: GAME_CONFIG.phase2.carController.height,
+        invulnerableTimer: 0,
+        update() {
+            // چپ و راست
+            let moveX = 0;
+            if (isActionActive('left')) moveX -= 1;
+            if (isActionActive('right')) moveX += 1;
+
+            const profile={motorcycle:[1.42,1.23,.82,.31,.17],truck:[.49,.69,.94,.032,.085],van:[.69,.83,.91,.05,.12],coupe:[1.16,1.09,.83,.11,.23],sedan:[.91,.96,.88,.065,.19]}[chosenVehicle];
+            if(profile){
+                const [accel,speed,drag,lean,response]=profile;
+                const limit=this.maxSpeedX*speed;
+                if(moveX) this.vx=Math.max(-limit,Math.min(limit,this.vx+moveX*this.accelX*accel*(1+handlingBonus)));
+                else this.vx*=drag;
+                this.tiltAngle+=(lean*this.vx/limit-this.tiltAngle)*response;
+            }else if(moveX){
+                this.vx+=moveX*this.accelX*(1+handlingBonus);
+                this.vx=Math.max(-this.maxSpeedX,Math.min(this.maxSpeedX,this.vx));
+                this.tiltAngle=moveX*.08;
+            }else{
+                this.vx*=mode==='route'&&stagePhase2===2?.9:this.friction;
+                this.tiltAngle*=.75;
+            }
+            if(!moveX&&Math.abs(this.vx)<.05)this.vx=0;
+            this.x += this.vx;
+
+            // جلو و عقب
+            let moveY = 0;
+            if (!speedMode && isActionActive('up')) moveY -= 1;
+            if (!speedMode && isActionActive('down')) moveY += 1;
+
+            if (moveY !== 0) {
+                this.vy += moveY * this.accelY * (1+handlingBonus);
+                this.vy = Math.max(-this.maxSpeedY, Math.min(this.maxSpeedY, this.vy));
+            } else {
+                this.vy *= this.friction;
+                if (Math.abs(this.vy) < 0.05) this.vy = 0;
+            }
+            this.y += this.vy;
+
+            // محدودسازی داخل کادر جاده و صفحه
+            const { left, right } = getRoadBounds();
+            const minX = left + this.width / 2 + 8;
+            const maxX = right - this.width / 2 - 8;
+
+            if (this.x < minX) { this.x = minX; this.vx = 0; }
+            else if (this.x > maxX) { this.x = maxX; this.vx = 0; }
+
+            const minY = this.height / 2 + 30;
+            const maxY = canvas.height - this.height / 2 - 15;
+            if (this.y < minY) { this.y = minY; this.vy = 0; }
+            else if (this.y > maxY) { this.y = maxY; this.vy = 0; }
+
+            if (this.invulnerableTimer > 0) this.invulnerableTimer--;
+        }
+    };
+
+    // خودروهای ترافیکی و آیتم‌های قابل جمع‌آوری فاز دوم
+    let trafficCars = [];
+    let phase2Pickups = [];
+    let roadHazards = [];
+    let hazardWait = 150;
+    let roadStripeOffset = 0;
+    let phase2Distance = 0;
+    let laneLineMoneyTimer = 0;
+
+    function resetPhase2Car() {
+        const lanes = getLaneCount(stagePhase2);
+        CarController.x = getLaneCenterX(Math.floor((lanes - 1) / 2), lanes);
+        throttle = 0;
+        trafficWait = 65;
+        itemWait = 110;
+        countdown = 60;
+        clearKeys();
+        CarController.y = GAME_CONFIG.phase2.carController.y;
+        CarController.vx = 0;
+        CarController.vy = 0;
+        CarController.tiltAngle = 0;
+        CarController.invulnerableTimer = GAME_CONFIG.phase2.carController.initialInvulnerableFrames;
+        carHealth = GAME_CONFIG.general.maxCarHealth;
+        carFuel = GAME_CONFIG.general.maxFuel+tankBonus;
+        trafficCars = [];
+        phase2Pickups = [];
+        roadHazards = []; hazardWait = 150;
+        phase2Distance = 0;
+        laneLineMoneyTimer = 0;
+    }
+
+    // به‌روزرسانی منطق فاز دوم در هر فریم
+    function updatePhase2() {
+        ticks++;
+        if (countdown > 0) { countdown--; return; }
+        playTick++;
+        if (!assisted && playTick%15===0 && trace.length<1800) trace.push([playTick,stagePhase2,Math.round(CarController.x),Math.round(CarController.y)]);
+        if (noticeUntil === ticks) text('drive-status', '');
+        const difficulty = getDifficultyConfig();
+
+        throttle = speedMode ? Math.max(-.45, Math.min(.65, throttle + (isActionActive('up') ? .018 : isActionActive('down') ? -.022 : -throttle*.025))) : 0;
+        // سرعت حرکت جاده که در فاز دوم نسبت به قبل کاهش داده شده است
+        const roadSpeed = (GAME_CONFIG.phase2.roadSpeed + Math.min(stagePhase2, 30) * GAME_CONFIG.phase2.roadSpeedPerStage) * (1 + throttle) * (1+engineBonus);
+        roadStripeOffset = (roadStripeOffset + roadSpeed) % GAME_CONFIG.phase2.roadStripeLength;
+        phase2Distance += roadSpeed * GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
+
+        totalDistance += roadSpeed * GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
+        if(mode==='endless' && phase2Distance>=GAME_CONFIG.general.stageGoalDistance){
+            phase2Distance-=GAME_CONFIG.general.stageGoalDistance;
+            stagePhase2=stagePhase2%routeNames.length+1;
+            stationUsed=false;serviceReady=false;
+        }
+        const consumption = .0085 * difficulty.fuelConsumptionMultiplier * (1 + throttle * .65) * (mode==='route' && stagePhase2===1 ? .72 : 1);
+        const fuelBefore = carFuel;
+        carFuel = Math.max(0, carFuel - consumption);
+        spentFuel += fuelBefore-carFuel;
+        if (fuelBefore >= 20 && carFuel < 20) hint('سوخت کم است؛ دنبال گالن بگرد.');
+
+        CarController.update();
+        routeService();
+        trackRoute();
+
+        // در صورت ماندن خودرو روی خط جداکننده، پس از یک ثانیه جریمه مالی اعمال می‌شود
+        const lanePosition = (CarController.x - getRoadBounds().left) / getLaneWidth();
+        const distanceFromLaneLine = Math.abs(lanePosition - Math.round(lanePosition));
+        if (stagePhase2 >= 3 && distanceFromLaneLine < GAME_CONFIG.phase2.laneLineDetectionThreshold && CarController.x > getRoadBounds().left && CarController.x < getRoadBounds().right) {
+            laneLineMoneyTimer++;
+            if (laneLineMoneyTimer === 28) hint("از روی خط ممتد کنار برو");
+            if (laneLineMoneyTimer >= GAME_CONFIG.phase2.lanePenaltyIntervalFrames) {
+                money = Math.max(0, money - GAME_CONFIG.phase2.lanePenalty * getDifficultyConfig().penaltyMultiplier);
+                hint("جریمهٔ خط ممتد");
+                laneLineMoneyTimer = 0;
+            }
+        } else {
+            laneLineMoneyTimer = 0;
+        }
+
+        // موانع جاده‌ای متنوع؛ با فاصله کافی از خودروهای ترافیکی
+        if (--hazardWait <= 0 && roadHazards.length < 5) {
+            hazardWait = 145 + Math.floor(randomDrive()*115);
+            const n = getLaneCount(stagePhase2,-45);
+            const lane = Math.floor(randomDrive()*n);
+            const x = getLaneCenterX(lane,n,-45);
+            if (!trafficCars.some(c=>Math.abs(c.y+90)<150 && Math.abs(c.x-x)<65) && !roadHazards.some(h=>Math.abs(h.y+50)<130 && Math.abs(h.x-x)<55)) {
+                const kinds=['cone','tire','crate']; const kind=kinds[Math.floor(randomDrive()*kinds.length)];
+                roadHazards.push({x,y:-45,lane,kind,width:kind==='crate'?34:28,height:kind==='crate'?34:30});
+            }
+        }
+        for(let i=roadHazards.length-1;i>=0;i--){
+            const h=roadHazards[i]; h.y+=roadSpeed*1.02; h.x=getLaneCenterX(h.lane,0,h.y);
+            if(h.y>canvas.height+60){roadHazards.splice(i,1);continue;}
+            if(CarController.invulnerableTimer<=0 && Math.abs(CarController.x-h.x)<(CarController.width/2+h.width/2-2) && Math.abs(CarController.y-h.y)<(CarController.height/2+h.height/2-2)){
+                carHealth=Math.max(0,carHealth-11*getDifficultyConfig().obstacleDamageMultiplier*(1-armorBonus));
+                crashes++;CarController.invulnerableTimer=GAME_CONFIG.phase2.traffic.collisionInvulnerableFrames;
+                hint('برخورد با مانع جاده');screenShake=10;driveAudio('playHit');
+                spawnParticles(h.x,h.y,'#f97316',12,2.8);roadHazards.splice(i,1);
+                if(carHealth<=0){triggerGameOver(mode==='endless'?'بدنه در برخورد با مانع نابود شد.':`خودرو در مرحله ${stagePhase2} آسیب جدی دید.`);return;}
+            }
+        }
+
+        // ایجاد خودروهای ترافیک
+        if (--trafficWait <= 0 && trafficCars.length < 28) {
+            trafficWait = Math.max(22, Math.round((80 + randomDrive()*42) / (difficulty.trafficDensityMultiplier * (1 + Math.min(stagePhase2,24)*.085))));
+            const y=GAME_CONFIG.phase2.traffic.spawnY, n=getLaneCount(stagePhase2,y);
+            const lane = Math.floor(randomDrive() * n);
+            const laneX = getLaneCenterX(lane,n,y);
+
+            const isCrowded = trafficCars.some(c => Math.abs(c.y - GAME_CONFIG.phase2.traffic.spawnY) < GAME_CONFIG.phase2.traffic.crowdedDistanceY && Math.abs(c.x - laneX) < GAME_CONFIG.phase2.traffic.crowdedDistanceX);
+            if (!isCrowded) {
+                const palette=['#f8fafc','#1e293b','#dc2626','#eab308','#0284c7','#16a34a','#a78bfa'];
+                const roll=randomDrive();
+                const kind=roll<.11?'motorcycle':roll<.25?'truck':roll<.32?'bus':roll<.48?'van':'car';
+                const specs={
+                    motorcycle:{width:25,height:54,min:3.5,range:1.8,heavy:false,change:.78,factor:1},
+                    car:{width:44,height:76,min:1.8,range:1.5,heavy:false,change:.85,factor:1},
+                    van:{width:51,height:88,min:1.7,range:1.15,heavy:false,change:.48,factor:1},
+                    truck:{width:65,height:116,min:1.15,range:.85,heavy:true,change:.24,factor:.83},
+                    bus:{width:68,height:126,min:1.25,range:.7,heavy:true,change:.18,factor:.78}
+                }[kind];
+                const chosen=palette[Math.floor(randomDrive()*palette.length)];
+                trafficCars.push({lane,x:laneX,y:GAME_CONFIG.phase2.traffic.spawnY,width:specs.width,height:specs.height,
+                    speed:(specs.min+randomDrive()*specs.range)*difficulty.trafficSpeedMultiplier,warning:0,heavy:specs.heavy,kind,
+                    passed:false,hitPlayer:false,color:chosen,colorKey:'white',targetLane:lane,
+                    laneChangeChance:specs.change,relativeFactor:specs.factor,
+                    laneChangeTimer:Math.floor(randomDrive()*GAME_CONFIG.phase2.traffic.initialLaneChangeRandomFrames)+GAME_CONFIG.phase2.traffic.initialLaneChangeMinFrames});
+            }
+        }
+
+        // تولید آیتم‌های فاز ۲: الماس‌ها و گالن‌های بنزین
+        if (--itemWait <= 0) {
+            itemWait = 105 + Math.floor(randomDrive()*55);
+            const item = GAME_CONFIG.phase2.pickups;
+            const n=getLaneCount(stagePhase2,item.spawnY), lane=Math.floor(randomDrive()*n);
+            const raw = Math.round((item.gemMin + randomDrive()*item.gemRandomRange)*difficulty.gemValueMultiplier);
+            phase2Pickups.push({lane,x:getLaneCenterX(lane,n,item.spawnY),y:item.spawnY,radius:item.gemRadius,type:'GEM',val:raw});
+        }
+
+        // برخورد با ترافیک
+        for (let i = trafficCars.length - 1; i >= 0; i--) {
+            const car = trafficCars[i];
+            const laneCount=getLaneCount(stagePhase2,car.y);
+            car.lane=Math.min(car.lane,laneCount-1);
+            car.targetLane=Math.min(car.targetLane,laneCount-1);
+
+            // منطق تغییر تدریجی لاین برای برخی خودروهای ترافیکی
+            // بعضی از خودروها هر چند ثانیه لاین خود را عوض می‌کنند
+            car.laneChangeTimer--;
+            if (car.laneChangeTimer <= 0 && laneCount > 1 && !car.warning && car.lane===car.targetLane) {
+                const possibleLanes = [];
+                if (car.lane > 0) possibleLanes.push(car.lane - 1);
+                if (car.lane < laneCount - 1) possibleLanes.push(car.lane + 1);
+
+                if (possibleLanes.length > 0 && getDifficultyConfig().trafficLaneChangeEnabled && randomDrive() < (car.laneChangeChance ?? GAME_CONFIG.phase2.traffic.laneChangeChance)) {
+                    const clearLanes=possibleLanes.filter(lane=>!trafficCars.some(other=>other!==car && (other.lane===lane || other.targetLane===lane) && Math.abs(other.y-car.y)<115));
+                    if (clearLanes.length) {
+                        const lane=clearLanes[Math.floor(randomDrive()*clearLanes.length)];
+                        car.targetLane = lane;
+                        car.warning = 26;
+                    }
+                }
+                car.laneChangeTimer = Math.floor(randomDrive() * GAME_CONFIG.phase2.traffic.nextLaneChangeRandomFrames) + GAME_CONFIG.phase2.traffic.nextLaneChangeMinFrames;
+            }
+
+            if (car.warning > 0) car.warning--;
+            const before=roadShape(car.y);
+            const lanePosition=(car.x-before.left)/before.w;
+            car.y += Math.max(.45, roadSpeed - car.speed * (car.relativeFactor ?? (car.heavy ? .83 : 1)));
+            const span=roadShape(car.y);
+            car.x=span.left+lanePosition*span.w;
+            const goalLane=Math.min(span.lanes-1,car.warning?car.lane:car.targetLane);
+            const targetX=span.left+(goalLane+.5)*span.w;
+            const laneChangeSpeed=GAME_CONFIG.phase2.traffic.laneChangeSpeed*getDifficultyConfig().trafficLaneChangeSpeedMultiplier*(car.heavy?.85:car.kind==='motorcycle'?1.35:1);
+            const delta=targetX-car.x;
+            const step=Math.min(Math.abs(delta),laneChangeSpeed,Math.max(.35,Math.abs(delta)*.16));
+            car.x+=Math.sign(delta)*step;
+            car.steer=(car.steer||0)*.8+Math.sign(delta)*step*.026;
+            if(Math.abs(delta)<=step)car.lane=goalLane;
+            car.x=Math.max(span.left+car.width/2+4,Math.min(span.right-car.width/2-4,car.x));
+            if (!car.passed && car.y > CarController.y + 76) car.passed = true;
+
+            if (car.y < -240 || car.y > canvas.height + GAME_CONFIG.phase2.traffic.despawnY) {
+                trafficCars.splice(i, 1);
+                continue;
+            }
+
+            if (CarController.invulnerableTimer <= 0) {
+                if (Math.abs(CarController.x - car.x) < (CarController.width / 2 + car.width / 2 - 2) &&
+                    Math.abs(CarController.y - car.y) < (CarController.height / 2 + car.height / 2 - 2)) {
+                    
+                    const damage = GAME_CONFIG.phase2.traffic.collisionDamage * getDifficultyConfig().obstacleDamageMultiplier * (mode==='route'&&stagePhase2===1?.7:1) * (1-armorBonus);
+                    carHealth = Math.max(0, carHealth - damage);
+                    CarController.invulnerableTimer = GAME_CONFIG.phase2.traffic.collisionInvulnerableFrames;
+                    crashes++;
+                    car.hitPlayer = true;
+                    hint('بدنه آسیب دید');
+                    screenShake = 14;
+                    driveAudio('playHit');
+                    spawnParticles(CarController.x, CarController.y, '#ef4444', 20, 3.5);
+                    spawnParticles(car.x, car.y, car.color, 15, 3.0);
+
+                    car.y -= 80;
+
+                    if (carHealth <= 0) {
+                        triggerGameOver(mode==='endless'?'بدنه در تصادف نابود شد.':`وسیله آسیب جدی دید! تصادف در مرحله ${stagePhase2}!`);
+                        return;
+                    }
+                }
+            }
+        }
+
+        // آپدیت و مگنت آیتم‌های فاز ۲
+        for (let i = phase2Pickups.length - 1; i >= 0; i--) {
+            const item = phase2Pickups[i];
+            const previousX=item.lane==null ? item.x : getLaneCenterX(item.lane,0,item.y-roadSpeed);
+            item.y += roadSpeed * GAME_CONFIG.phase2.pickupMovementMultiplier;
+            if(item.lane!=null) item.x+=getLaneCenterX(item.lane,0,item.y)-previousX;
+            const span=roadShape(item.y);
+            item.x=Math.max(span.left+item.radius,Math.min(span.right-item.radius,item.x));
+
+            // سیستم جذب (Magnet) الماس‌ها و گالن‌ها به سمت ماشین ۲۰۶
+            const dist = Math.hypot(CarController.x - item.x, CarController.y - item.y);
+            if (dist < GAME_CONFIG.phase2.pickups.magnetRange + magnetBonus && (item.type === 'GEM' || magnetBonus>0)) {
+                const angle = Math.atan2(CarController.y - item.y, CarController.x - item.x);
+                item.x += Math.cos(angle) * GAME_CONFIG.phase2.pickups.magnetSpeed;
+                item.y += Math.sin(angle) * GAME_CONFIG.phase2.pickups.magnetSpeed;
+            }
+
+            if (item.y > canvas.height + GAME_CONFIG.phase2.pickups.despawnMargin) {
+                phase2Pickups.splice(i, 1);
+                continue;
+            }
+
+            // گرفتن آیتم توسط ماشین
+            if (Math.hypot(CarController.x-item.x,CarController.y-item.y) < (item.type === 'FUEL' ? 30 : CarController.width / 2 + item.radius + 8)) {
+                if (item.type === 'GEM') {
+                    money += item.val; gemCount++;
+                    driveAudio('playGem');
+                    spawnParticles(item.x, item.y, '#38bdf8', 10);
+                } else if (item.type === 'FUEL') {
+                    const amount = Math.min(item.val, GAME_CONFIG.general.maxFuel+tankBonus-carFuel);
+                    if (amount < 4) continue;
+                    const cost = Math.ceil(difficulty.fuelCost*amount/item.val);
+                    if (money >= cost) {
+                        money -= cost;
+                        carFuel += amount;
+                        driveAudio('playFuel');
+                        hint(`سوخت +${Math.round(amount)} | هزینه ${cost.toLocaleString('fa-IR')} تومان`);
+                        spawnParticles(item.x,item.y,'#eab308',15,3);
+                    } else { driveAudio('playExpense'); hint('پول کافی برای سوخت نیست'); }
+                }
+                phase2Pickups.splice(i, 1);
+            }
+        }
+
+        if (carFuel <= 0) { triggerGameOver(mode==='endless'?'سوخت تمام شد.':`سوخت در مرحلهٔ ${stagePhase2} تمام شد.`); return; }
+        // بررسی تکمیل مرحله
+        if (mode==='route' && phase2Distance >= GAME_CONFIG.general.stageGoalDistance) {
+            if (mode === 'route' && stagePhase2 >= routeNames.length) { triggerGameOver('به مقصد رسیدی! سفر جاده‌ای با موفقیت تمام شد.', true); return; }
+            if(mode==='route'){career.unlockedStage=Math.max(career.unlockedStage,Math.min(routeNames.length,stagePhase2+1));saveCareer();}
+            stagePhase2++;
+            stationUsed=false; serviceReady=false; routeEvents.clear();
+            phase2Distance = 0;
+            trafficCars = [];
+            phase2Pickups = []; roadHazards=[];hazardWait=150;
+            const nextLanes = getLaneCount(stagePhase2);
+            CarController.x = getLaneCenterX(Math.floor((nextLanes-1)/2),nextLanes);
+            CarController.vx = CarController.vy = 0;
+            laneLineMoneyTimer = 0;
+            countdown = 60;
+            trafficWait = 65;
+            itemWait = 110;
+            clearKeys();
+            CarController.invulnerableTimer = GAME_CONFIG.phase2.carController.initialInvulnerableFrames;
+            gameState='PLAYING';
+        }
+    }
+
+    // شروع فاز دوم پس از انتخاب رنگ خودرو
+    window.startPhase2WithCar = (colorHex, kind) => {
+        chosenCarColor = colorHex;
+        chosenVehicle=Object.hasOwn(vehicleCatalog,kind)?kind:'hatch';
+        [, , CarController.width, CarController.height]=vehicleCatalog[chosenVehicle];
+        document.getElementById('car-selection-overlay').classList.add('hidden');
+        money = 0;
+        mode = document.querySelector('input[name="run-mode"]:checked')?.value || 'route';
+        career.runs++; saveCareer();
+        driveSeed = Date.now() >>> 0;
+        rng = driveSeed;
+        ticks = totalDistance = crashes = spentFuel = 0;
+        magnetBonus=gemCount=stageClean=0;applyPermanentUpgrades();
+        assisted = false;
+        playTick=0; trace=[]; tankBonus=0; stationUsed=false; serviceReady=false; routeEvents.clear();
+        ghostTrail=[];
+        stagePhase2 = 1;
+        resetPhase2Car();
+        applyDifficultySettings();
+        document.getElementById('hud-fuel-group').style.display = 'flex';
+        gameState = 'PLAYING';
+    };
+
+    // ==========================================
+    // کارت‌های ارتقا (Upgrades)
+    // ==========================================
+    // ارتقاهای قابل انتخاب در فاز دوم
+    // ==========================================
+    // رندر گرافیکی Canvas 2D
+    // ==========================================
+    function drawVehicle(g,kind,x,y,w,h,color,angle=0,player=false,blink=false){
+        g.save();g.translate(x,y);g.rotate(angle);g.scale(w/60,h/100);
+        if(blink)g.globalAlpha*=.46;
+        const box=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};
+        const path=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
+        const ellipse=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();};
+        const metal=g.createLinearGradient(-29,0,29,0);metal.addColorStop(0,'#0006');metal.addColorStop(.36,'#fff5');metal.addColorStop(.7,'#fff0');metal.addColorStop(1,'#0008');
+        const glass=g.createLinearGradient(-15,-20,17,20);glass.addColorStop(0,'#93c5d8');glass.addColorStop(.38,'#354d62');glass.addColorStop(1,'#121f2e');
+        ellipse(4,3,32,49,'#070c1590');
+        if(kind==='motorcycle'){
+            box(-9,-49,18,27,8,'#111822');box(-11,24,22,25,9,'#111822');
+            box(-5,-44,10,20,4,'#394657');box(-5,27,10,19,4,'#394657');
+            box(-25,-24,50,5,2,'#adb9c7');box(-29,-26,11,9,4,'#161f29');box(18,-26,11,9,4,'#161f29');
+            box(-15,-30,30,46,13,color);box(-15,-30,30,46,13,metal);box(-9,-30,18,6,3,'#fff6cc');
+            ellipse(0,9,13,16,'#222e3d');ellipse(0,-3,12,13,'#e5ecf2');ellipse(1,-5,8,7,'#879eb0');
+            box(-11,21,22,13,6,color);box(-7,30,14,5,2,'#ff4956');
+        }else{
+            const heavy=['truck','bus','van'].includes(kind), truck=kind==='truck';
+            for(const xx of [-30,22])for(const yy of (truck?[-37,15,31]:[-34,25]))box(xx,yy,8,14,3,'#101722');
+            const radius=heavy?6:kind==='car'?15:10;
+            box(-28,-48,56,96,radius,color);box(-28,-48,56,96,radius,metal);
+            const wind=kind==='coupe'?-23:kind==='sedan'?-21:heavy?-37:-27;
+            const back=kind==='car'?30:kind==='bus'?36:kind==='van'?34:23;
+            if(truck){
+                box(-24,-9,48,54,4,'#222e3c');box(-22,-7,44,50,3,'#9ba6b0');
+                box(-19,-5,38,46,2,'#74869a');for(let i=-18;i<20;i+=6)box(i,-4,1.5,44,0,'#d1deea65');
+                box(-23,-10,46,4,1,'#d1dae4');box(-18,-30,36,13,4,glass);
+                box(-28,43,56,5,2,'#273341');for(let i=-24;i<25;i+=10)box(i,44,5,2,0,'#ffe3a5');
+            }else{
+                path([[-21,wind],[-16,wind+11],[16,wind+11],[21,wind]],glass);
+                path([[-21,wind+5],[-22,back-3],[-16,back-9],[-16,wind+12]],'#233746');
+                path([[21,wind+5],[22,back-3],[16,back-9],[16,wind+12]],'#192936');
+                box(-15,wind+13,30,Math.max(10,back-wind-22),5,color);
+                box(-13,wind+14,26,Math.max(8,back-wind-24),4,'#ffffff25');
+                path([[-16,back-8],[-21,back+1],[21,back+1],[16,back-8]],glass);
+                if(heavy){for(let yy=wind+14;yy<back-3;yy+=9){box(-22,yy,6,2,0,'#a3bac9');box(16,yy,6,2,0,'#a3bac9');}}
+                else{box(-32,wind+8,9,5,2,color);box(23,wind+8,9,5,2,color);}
+                if(kind==='car')box(-13,-47,26,3,1,'#253b4b');
+                if(kind==='coupe'){box(-25,42,50,4,2,'#1c2938');box(-13,-43,26,2,1,'#dbeafe88');}
+            }
+            for(const side of [-1,1]){
+                const xx=side===-1?-24:13;
+                box(xx,-45,11,7,3,'#eafaff');box(xx+2,-43,7,3,2,'#fff7bb');
+                box(xx,39,11,6,2,'#8f2632');box(xx+1,39,9,3,2,'#ff6267');
+            }
+            box(-7,42,14,3,1,'#c9d4de');
+        }
+        g.restore();
+    }
+    function drawTrafficVehicle(car) {
+        drawVehicle(ctx,car.kind,car.x,car.y,car.width,car.height,car.color,car.steer||0);
+        if((car.warning>0 || car.lane!==car.targetLane) && Math.floor(ticks/8)%2===0){
+            const direction=Math.sign(car.targetLane-car.lane);
+            if(direction){ctx.fillStyle='#ffc34d';ctx.fillRect(car.x+direction*(car.width/2-5)-2,car.y+car.height*.36,4,4);}
+        }
+    }
+
+    function oval(x,y,rx,ry,color){
+        ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+    }
+    function roadPoly(points,color){
+        ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
+    }
+    function landscapeTree(x,y,scale,variant){
+        ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+        oval(10,12,31,21,'#11191d48');
+        ctx.fillStyle='#5c4636';ctx.fillRect(-4,4,8,28);
+        if(variant==='pine'){
+            for(let i=0;i<3;i++){
+                const z=16-i*14,w=25-i*5;
+                roadPoly([[0,z-37],[w,z+8],[0,z+15],[-w,z+8]],['#203f37','#375f4c','#58846b'][i]);
+                roadPoly([[0,z-36],[0,z+12],[-w,z+7]],stagePhase2===10?'#dbe5e9':'#b6d79b56');
+            }
+        }else{
+            const dry=variant==='dry';
+            oval(2,0,26,25,dry?'#666138':'#244137');
+            oval(-10,-9,20,19,dry?'#89804a':'#406952');
+            oval(10,-11,17,18,dry?'#a59a59':'#548364');
+            oval(-5,-19,15,11,dry?'#c4b773':'#76a478');
+            oval(-9,-23,7,3,'#eff7bf44');
+        }
+        ctx.restore();
+    }
+    function drawRoadscape(theme){
+        const H=canvas.height,W=canvas.width,k=GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
+        const top=roadAtY(0),bottom=roadAtY(H), screen=d=>roadDatum+(phase2Distance-d)/k;
+        const verge=ctx.createLinearGradient(0,0,W,H);
+        verge.addColorStop(0,theme.ground);verge.addColorStop(1,'#151c25');
+        ctx.fillStyle=verge;ctx.fillRect(0,0,W,H);
+        const rand=i=>{const z=Math.sin(i*127.1+stagePhase2*43.27)*43758.5453;return z-Math.floor(z);};
+        for(let i=Math.floor((bottom-8)/3);i<=Math.ceil((top+8)/3);i++){
+            const y=screen(i*3),r=roadShape(y);
+            for(const side of [-1,1]){
+                const edge=side<0?r.left:r.right;
+                const x=edge+side*(25+rand(i+side*71)*320);
+                oval(x,y,8+rand(i)*24,2+rand(i+1)*5,i%3?'#d4e5ba19':'#10192335');
+            }
+        }
+        const junction=[1,5,11,12].includes(stagePhase2)?3730:stagePhase2===9?null:3720;
+        const jy=junction==null?-1000:screen(junction);
+        const cross=[1,5,11,12].includes(stagePhase2);
+        if(jy>-100&&jy<H+100){
+            const r=roadShape(jy),end=cross?0:r.right-85;
+            ctx.fillStyle=theme.edge;ctx.fillRect(end,jy-58,W-end,116);
+            ctx.fillStyle=theme.road;ctx.fillRect(end,jy-51,W-end,102);
+            ctx.strokeStyle='#ece8c5';ctx.lineWidth=2;ctx.setLineDash([18,14]);
+            ctx.beginPath();ctx.moveTo(r.right,jy);ctx.lineTo(W,jy);if(cross){ctx.moveTo(0,jy);ctx.lineTo(r.left,jy);}ctx.stroke();ctx.setLineDash([]);
+        }
+        const town=[1,5,11,12].includes(stagePhase2),cy=screen(1150);
+        if(town&&cy>-400&&cy<H+400){
+            const cx=roadShape(cy-340).left+118;
+            oval(cx,cy,189,293,theme.edge);oval(cx,cy,181,286,theme.road);
+            oval(cx,cy,115,202,'#a3ac98');oval(cx,cy,105,194,'#4b6957');
+            oval(cx-6,cy,68,107,'#233f3e');oval(cx-6,cy-3,57,91,'#527d87');
+            oval(cx-10,cy-22,19,43,'#92bdc466');
+            for(let j=0;j<5;j++)landscapeTree(cx-68+j*33,cy+118+Math.sin(j*2)*24,.66,'broad');
+        }
+        for(let i=Math.floor((bottom-12)/13);i<=Math.ceil((top+12)/13);i++){
+            const y=screen(i*13),r=roadShape(y);
+            if(Math.abs(y-jy)<82||town&&Math.abs(y-cy)<305)continue;
+            for(const side of [-1,1]){
+                const x=(side<0?r.left:r.right)+side*(58+rand(i+side*9)*170),scale=.65+rand(i+side*4)*.58;
+                if(stagePhase2===9){
+                    ctx.fillStyle='#171f2b';ctx.fillRect(x-23,y-36,46,72);
+                    ctx.fillStyle='#718096';ctx.fillRect(x-16,y-31,32,62);
+                    oval(x,y,26,11,'#ffda825e');ctx.fillStyle='#ffe7a2';ctx.fillRect(x-11,y-3,22,5);
+                }else if(town&&i%3===0||stagePhase2===8&&side===1){
+                    if(stagePhase2===8){
+                        oval(x,y,44,16,'#b4d4bd20');oval(x+7,y-3,31,2,'#b7e0d160');
+                    }else{
+                        ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+                        ctx.fillStyle='#121d287d';ctx.fillRect(-33,-24,80,66);
+                        ctx.fillStyle='#9d8a70';ctx.fillRect(-40,-34,80,66);
+                        roadPoly([[-43,-36],[0,-44],[43,-36],[43,30],[0,20],[-43,30]],i%2?'#6b5550':'#6d7881');
+                        ctx.fillStyle='#d9b986';ctx.fillRect(-38,-34,76,3);ctx.fillStyle='#293743';ctx.fillRect(-2,-39,4,62);ctx.restore();
+                    }
+                }else if([4,6,7].includes(stagePhase2)&&i%2===0){
+                    oval(x+8,y+8,30,17,'#151b244f');
+                    roadPoly([[x-26,y+7],[x-18,y-12],[x+3,y-19],[x+24,y-6],[x+27,y+12],[x-5,y+18]],'#726e62');
+                    roadPoly([[x-26,y+7],[x-18,y-12],[x+3,y-19],[x+6,y+2]],'#aca28a');
+                }else landscapeTree(x,y,scale,[4,5,6,10].includes(stagePhase2)?'pine':stagePhase2===7?'dry':'broad');
+            }
+        }
+        const rows=[];for(let y=-12;y<=H+12;y+=8)rows.push([y,roadShape(y)]);
+        for(const [pad,color] of [[16,'#141b26'],[10,theme.edge],[3,'#c4c4ac'],[0,theme.road]]){
+            roadPoly(rows.map(([y,r])=>[r.left-pad,y]).concat([...rows].reverse().map(([y,r])=>[r.right+pad,y])),color);
+        }
+        for(let i=Math.floor(bottom/2);i<=Math.ceil(top/2);i++){
+            const y=screen(i*2),r=roadShape(y),x=r.left+rand(i+678)*(r.right-r.left);
+            ctx.fillStyle=i%2?'#ffffff12':'#00000022';ctx.fillRect(x,y,9+rand(i)*15,1.5);
+        }
+        ctx.lineWidth=2.5;ctx.strokeStyle='#eee9cf';ctx.lineJoin='round';
+        ctx.beginPath();
+        const origin=mode==='endless'?totalDistance-phase2Distance:0;
+        const cut=[bottom,top];
+        for(let d=Math.floor((bottom+origin)/4.8)*4.8-origin;d<top;d+=4.8){
+            for(const edge of [d,d+2.4])if(edge>bottom&&edge<top)cut.push(edge);
+        }
+        for(const edge of [roadAtY(jy-57),roadAtY(jy+57),0,GAME_CONFIG.general.stageGoalDistance])if(edge>bottom&&edge<top)cut.push(edge);
+        cut.sort((a,b)=>a-b);
+        for(let lane=1;lane<4;lane++){
+            let pen=false;
+            for(let j=1;j<cut.length;j++){
+                const lo=cut[j-1],hi=cut[j],mid=(lo+hi)/2;
+                const y=screen(mid),r=roadShape(y);
+                if(Math.abs(y-jy)<=57 || (r.stage<3 && ((mid+origin)%4.8+4.8)%4.8>=2.4)){pen=false;continue;}
+                if(hi-lo<1e-7)continue;
+                const steps=Math.ceil((hi-lo)/(k*3));
+                for(let t=0;t<=steps;t++){
+                    const y=screen(lo+(hi-lo)*t/steps),r=roadShape(y),x=r.left+lane*r.w;
+                    if(x>=r.right-18){pen=false;continue;}
+                    if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+                    pen=true;
+                }
+            }
+        }
+        ctx.stroke();
+        if(jy>-70&&jy<H+70){
+            const r=roadShape(jy);
+            for(const side of (cross?[-1,1]:[1])){
+                const edge=side<0?r.left:r.right;
+                ctx.fillStyle=theme.road;ctx.fillRect(side<0?edge-17:edge-2,jy-49,19,98);
+                ctx.fillStyle='#dedcc6';for(let j=0;j<7;j++)ctx.fillRect(edge+side*27-2,jy-43+j*13,5,7);
+            }
+            if(cross)for(const dy of [-68,68]){
+                const a=roadShape(jy+dy);
+                ctx.fillStyle='#e8e5d8';for(let x=a.left+12;x<a.right-17;x+=17)ctx.fillRect(x,jy+dy-4,8,8);
+            }
+        }
+        // Chevron boards on the inside of the roundabout bypass.
+        if(town)for(const d of [1125,1150,1175]){
+            const y=screen(d);if(y< -20||y>H+20)continue;
+            const x=roadShape(y).left-16;
+            ctx.fillStyle='#223348';ctx.fillRect(x-12,y-8,20,16);
+            ctx.strokeStyle='#f5e1a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-5,y-5);ctx.lineTo(x+1,y);ctx.lineTo(x-5,y+5);ctx.stroke();
+        }
+    }
+    function drawRoadHazard(h){
+        ctx.save();ctx.translate(h.x,h.y);
+        oval(5,8,22,14,'#1118278c');
+        if(h.kind==='cone'){
+            ctx.fillStyle='#222b35';ctx.beginPath();ctx.roundRect(-15,8,30,8,3);ctx.fill();
+            roadPoly([[-12,9],[-3,-15],[3,-15],[12,9]],'#ea681f');
+            roadPoly([[0,-15],[3,-15],[12,9],[4,9]],'#b74421');
+            roadPoly([[-5,-8],[5,-8],[7,-3],[-7,-3]],'#fff1c8');
+            roadPoly([[-8,1],[8,1],[10,6],[-10,6]],'#ffe0a0');
+            oval(0,-15,3,1.5,'#ffc083');
+        }else if(h.kind==='tire'){
+            oval(0,1,15,15,'#151c24');oval(-1,-2,12,11,'#414955');
+            for(let i=0;i<12;i++){
+                const a=i*Math.PI/6;oval(Math.cos(a)*12,Math.sin(a)*11-1,1.8,1.5,'#707b88');
+            }
+            oval(-1,-2,7,7,'#181d25');oval(-1,-3,4,3,'#343c47');
+        }else{
+            ctx.rotate(-.12);ctx.fillStyle='#583a29';ctx.fillRect(-17,-17,34,34);
+            for(let i=0;i<4;i++){ctx.fillStyle=['#b88755','#cf9c62','#ad7746','#bc8a55'][i];ctx.fillRect(-15+i*8,-14,7,28);}
+            roadPoly([[-15,13],[10,-14],[15,-14],[-9,14]],'#e4b27a');
+            ctx.strokeStyle='#e7bd88';ctx.lineWidth=2;ctx.strokeRect(-15,-15,30,30);
+            for(const x of [-12,12])for(const y of [-12,12])oval(x,y,1.2,1.2,'#37383a');
+        }
+        ctx.restore();
+    }
+
+    // رسم جاده و عناصر گرافیکی فاز دوم
+    function drawPhase2() {
+        const { left, right } = getRoadBounds();
+        const laneCount = getLaneCount(stagePhase2);
+
+        const themes=[
+            {name:'شهر',ground:'#31594e',road:'#29323c',edge:'#64748b'}, {name:'باران',ground:'#283d48',road:'#263746',edge:'#64748b'},
+            {name:'شب',ground:'#101b2b',road:'#202a39',edge:'#475569'}, {name:'کوهستان',ground:'#504332',road:'#34343b',edge:'#a8a29e'},
+            {name:'جنگل',ground:'#1e4938',road:'#303b36',edge:'#52734d'}, {name:'ارتفاعات',ground:'#65717b',road:'#353b45',edge:'#cbd5e1'},
+            {name:'کویر',ground:'#a87943',road:'#51443a',edge:'#d6a86b'}, {name:'ساحل',ground:'#3b8b87',road:'#38434a',edge:'#d7c28c'},
+            {name:'تونل',ground:'#17202d',road:'#252b35',edge:'#64748b'}, {name:'برف',ground:'#9aaeb8',road:'#394650',edge:'#e2e8f0'},
+            {name:'روستا',ground:'#66814c',road:'#3d4540',edge:'#a3a36b'}, {name:'مقصد',ground:'#334d66',road:'#283644',edge:'#93c5fd'}
+        ];
+        const theme=themes[(stagePhase2-1)%themes.length];
+        drawRoadscape(theme);
+
+        if (phase2Distance>=1850 && phase2Distance<3400 && !stationUsed) {
+            const guide=[];for(let y=112;y<=canvas.height;y+=8)guide.push([getLaneCenterX(laneCount-1,laneCount,y),y]);
+            roadPoly(guide.map(([cx,y])=>[cx-40,y]).concat([...guide].reverse().map(([cx,y])=>[cx+40,y])),'#22d3ee33');
+            ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillStyle='#a5f3fc';ctx.fillText('توقفگاه',getLaneCenterX(laneCount-1,laneCount,116),116);
+            if(serviceReady){ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;for(const side of [-1,1]){ctx.beginPath();guide.forEach(([cx,y],i)=>i?ctx.lineTo(cx+side*42,y):ctx.moveTo(cx+side*42,y));ctx.stroke();}}
+        }
+        if (mode==='route' && stagePhase2===2) {
+            ctx.save();
+            const sheen=ctx.createLinearGradient(left,0,right,canvas.height);
+            sheen.addColorStop(0,'#94caff22');sheen.addColorStop(.45,'#14233511');sheen.addColorStop(1,'#6ec9ff30');
+            ctx.fillStyle=sheen;ctx.fillRect(left,0,right-left,canvas.height);
+            for(let layer=0;layer<2;layer++){
+                ctx.strokeStyle=layer?'#d4edff71':'#a5d8ff38';ctx.lineWidth=layer?1.5:1;ctx.beginPath();
+                for(let i=0;i<(layer?65:105);i++){
+                    const speed=(layer?16:8)+(i%7)*.55,y=(i*193+ticks*speed)%canvas.height;
+                    const x=((i*307+i*i*19-y*.26)%canvas.width+canvas.width)%canvas.width;
+                    ctx.moveTo(x,y);ctx.lineTo(x-5-layer*4,y+16+layer*16+i%9);
+                }ctx.stroke();
+            }
+            for(let i=0;i<28;i++){
+                const t=(ticks+i*7)%34,p=t/34,x=left+((i*73+i*i*11)%(right-left)),y=(i*71)%canvas.height;
+                ctx.strokeStyle=`rgba(168,218,255,${(1-p)*.29})`;ctx.beginPath();ctx.ellipse(x,y,1+p*9,1+p*4,0,0,Math.PI*2);ctx.stroke();
+            }
+            ctx.restore();
+        }
+        if([3,9,12].includes(stagePhase2)){ 
+            ctx.save();const light=ctx.createRadialGradient(CarController.x,CarController.y-90,55,CarController.x,CarController.y-90,580);
+            light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+        }
+        {
+            const rainy=[2,8].includes(stagePhase2), snowy=stagePhase2===10;
+            if(rainy){
+                ctx.save();ctx.strokeStyle='#c8e7ff66';ctx.lineWidth=1;
+                for(let i=0;i<115;i++){const x=(i*173+Math.sin(i*4.1)*22+ticks*(7+(i%5)) )%canvas.width;const y=(i*97+ticks*(12+(i%4)*2))%canvas.height;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15+(i%4)*3);ctx.stroke();}
+                ctx.restore();
+            } else if(snowy){
+                ctx.save();for(let i=0;i<78;i++){const drift=Math.sin(ticks*.012+i*1.7)*13;const x=(i*149+drift+ticks*(.35+(i%3)*.12))%canvas.width;const y=(i*113+ticks*(1.2+(i%4)*.32))%canvas.height;const r=1+(i%3)*.65;ctx.fillStyle=`rgba(255,255,255,${.45+(i%4)*.12})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}ctx.restore();
+            }
+            if([3,9,12].includes(stagePhase2)){ctx.save();const light=ctx.createRadialGradient(CarController.x,CarController.y-90,55,CarController.x,CarController.y-90,580);light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+        }
+        // رسم آیتم‌های جاده
+        phase2Pickups.forEach(item => {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            if (item.type === 'GEM') {
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = '#0ea5e9';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(0, -item.radius);
+                ctx.lineTo(item.radius, 0);
+                ctx.lineTo(0, item.radius);
+                ctx.lineTo(-item.radius, 0);
+                ctx.closePath();
+                ctx.fill();
+            } else if (item.type === 'FUEL') {
+                // رسم وکتور گالن سوخت
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(-10, -12, 20, 24, 4);
+                ctx.fill();
+
+                // دسته و درب گالن
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(-6, -16, 12, 4);
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-3, -18, 6, 3);
+
+                // حرف F روی گالن
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('⛽', 0, 1);
+                if (Math.abs(CarController.y-item.y)<190) {
+                    const price = Math.ceil(getDifficultyConfig().fuelCost * Math.min(item.val, 100+tankBonus-carFuel) / item.val);
+                    ctx.fillStyle='#fff'; ctx.font='bold 13px sans-serif';
+                    ctx.fillText(price.toLocaleString('fa-IR')+' ت',0,24);
+                }
+            }
+            ctx.restore();
+        });
+
+        // رسم موانع جاده
+        roadHazards.forEach(drawRoadHazard);
+
+        // رسم ترافیک
+        trafficCars.forEach(car => {
+            drawTrafficVehicle(car);
+            if (car.targetLane!==car.lane && Math.floor(ticks/8)%2===0) {ctx.fillStyle='#fbbf24';const side=Math.sign(getLaneCenterX(car.targetLane,0,car.y)-car.x);ctx.fillRect(car.x+side*(car.width/2-2)-3,car.y+car.height*.32,6,7);}
+        });
+
+        if (ghostTrail.length && !assisted) {
+            const sample=ghostTrail[Math.floor(playTick/15)-1];
+            if (sample?.[1]===stagePhase2) {ctx.save();ctx.globalAlpha=.28;drawVehicle(ctx,chosenVehicle==='hatch'?'car':chosenVehicle,sample[2],sample[3],CarController.width,CarController.height,'#67e8f9');ctx.restore();}
+        }
+        // رسم پژو ۲۰۶ کاربر
+        drawVehicle(ctx,chosenVehicle==='hatch'?'car':chosenVehicle,CarController.x,CarController.y,CarController.width,CarController.height,chosenCarColor,CarController.tiltAngle,true,CarController.invulnerableTimer>0 && Math.floor(ticks/5)%2===0);
+        if(Math.abs(CarController.vx)>.8 && Math.floor(ticks/7)%2===0){ctx.fillStyle='#fbbf24';const side=Math.sign(CarController.vx);ctx.fillRect(CarController.x+side*(CarController.width/2-2)-3,CarController.y+CarController.height*.31,6,7);}
+    }
+
+    // ==========================================
+    // رابط کاربری (HUD)
+    // ==========================================
+    // به‌روزرسانی اطلاعات نمایش داده‌شده در HUD
+    function updateHUD() {
+        text('hud-phase', mode==='route' ? `مرحله ${stagePhase2}/${routeNames.length} · ${routeNames[(stagePhase2-1)%routeNames.length]}` : `بقای بی‌پایان · ${Math.floor(totalDistance).toLocaleString('fa-IR')} متر`);
+        if (mode==='route' && countdown) { text('drive-status', 'آماده… '+routeNames[(stagePhase2-1)%routeNames.length]); }
+        else if (countdown) text('drive-status', 'آماده… کلیدهای جهت‌نما برای حرکت');
+        else if (ui('drive-status').textContent.startsWith('آماده')) text('drive-status','');
+        
+        text('hud-money',Math.floor(money).toLocaleString('fa-IR')+' تومان');
+        text('hud-level-label',mode==='endless'?'محیط فعلی':'مرحله فعلی');
+        text('hud-level',mode==='endless'?routeNames[stagePhase2-1]:stagePhase2.toLocaleString('fa-IR'));
+        document.getElementById('hud-hp-label').innerText = 'سلامت بدنه ۲۰۶';
+        document.getElementById('hud-xp-label').innerText = mode==='route' ? 'پیشرفت مرحله' : 'مسافت سفر';
+        const carHpPct = Math.max(0, (carHealth / GAME_CONFIG.general.maxCarHealth) * 100);
+        document.getElementById('hud-hp-bar').style.width = carHpPct + '%';
+        
+        const fuelPct = Math.max(0, (carFuel / (GAME_CONFIG.general.maxFuel+tankBonus)) * 100);
+        ui('hud-fuel-bar').style.width = fuelPct + '%';
+        ui('hud-fuel-bar').style.background = fuelPct < 20 ? '#ef4444' : '';
+
+        const stagePct = mode==='route' ? Math.min(100, (phase2Distance / GAME_CONFIG.general.stageGoalDistance) * 100) : (totalDistance%10000)/100;
+        document.getElementById('hud-xp-bar').style.width = stagePct + '%';
+        document.getElementById('hud-fuel-group').style.display = 'flex';
+    }
+
+    // پایان بازی و نمایش پیام مربوط به دلیل شکست
+    function score() { return Math.max(0, Math.floor(totalDistance)-crashes*100); }
+    function triggerGameOver(msg, won=false) {
+        gameState = 'GAMEOVER';
+        clearKeys();
+        text('drive-status','');
+        text('gameover-msg',msg);
+        if(won) driveAudio('playLevelUp');
+        const key = recordKey();
+        const old = prefs.get(key,0);
+        const best = Math.max(old,score());
+        career.totalDistance+=Math.floor(totalDistance);career.bestScore=Math.max(career.bestScore,score());career.gems+=gemCount;saveCareer();
+        prefs.set(key,best);
+        text('run-summary',`مسافت ${Math.floor(totalDistance)} متر | تصادف ${crashes} | الماس ${gemCount} | سوخت مصرفی ${Math.round(spentFuel)} | امتیاز ${score()} | رکورد ${best}`);
+        ui('restart-btn').hidden = won;
+        ui('gameover-overlay').classList.remove('hidden');
+    }
+
+    // Stable simulation ticks; rendering follows the display independently.
+    const stepMs = 1000 / 60;
+    let lastFrame = null, buffer = 0, previousState = '';
+    function gameLoop(now) {
+        const elapsed = lastFrame === null ? 0 : Math.min(100, now-lastFrame);
+        lastFrame = now;
+        currentPad=readPad();
+        updateEngine();
+        const state = gameState;
+        if (state === 'PLAYING') {
+            buffer = previousState === 'PLAYING' ? buffer+elapsed : 0;
+            while (buffer >= stepMs && gameState === 'PLAYING') {
+                buffer -= stepMs;
+                updatePhase2();
+                updateParticles();
+                screenShake *= .88;
+            }
+            ctx.save();
+            if (screenShake > .5) ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);
+            drawPhase2();
+            drawParticles();
+            updateHUD();
+            ctx.restore();
+        } else buffer = 0;
+        ui('touch-controls').classList.toggle('active',gameState==='PLAYING');
+        ui('enter-service').classList.toggle('hidden',gameState!=='PLAYING'||!serviceReady);
+        previousState = gameState;
+        requestAnimationFrame(gameLoop);
+    }
+
+    // انتخاب درجه سختی و نمایش انتخاب خودرو
+    document.querySelectorAll('.difficulty-card').forEach(card => {
+        card.addEventListener('click', () => {
+            selectedDifficulty = card.dataset.difficulty;
+            document.getElementById('difficulty-overlay').classList.add('hidden');
+
+            if (!muted) { try { AudioEngine.init(); } catch {} }
+            document.getElementById('car-selection-overlay').classList.remove('hidden');
+        });
+    });
+
+    // شروع بازی و نمایش انتخاب درجه سختی
+    document.getElementById('start-btn').addEventListener('click', () => {
+        document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('difficulty-overlay').classList.remove('hidden');
+    });
+
+    // شروع مجدد بازی پس از Game Over
+    document.getElementById('restart-btn').addEventListener('click', () => {
+        document.getElementById('gameover-overlay').classList.add('hidden');
+        resetPhase2Car();
+        assisted = true;
+        stationUsed=false; serviceReady=false; routeEvents.clear();
+        money = Math.max(getDifficultyConfig().fuelCost, money);
+        hint('اجرای تمرینی؛ اعتبار یک گالن و باک پر');
+        gameState = 'PLAYING';
+    });
+
+    ui('new-run-btn').onclick = () => {
+        clearKeys();
+        gameState = 'START';
+        ui('gameover-overlay').classList.add('hidden');
+        ui('start-overlay').classList.remove('hidden');
+    };
+    requestAnimationFrame(gameLoop);
+})();
+</script>
+</body>
+</html>
