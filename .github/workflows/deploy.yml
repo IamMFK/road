@@ -17,4 +17,4 @@ concurrency:
 
 jobs:
   deploy:
-    uses: IamMFK/IamMFK/.github/workflows/deploy.yml@v1
+    uses: IamMFK/IamMFK/.github/workflows/deploy.yml@main
