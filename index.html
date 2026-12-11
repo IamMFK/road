@@ -351,31 +351,6 @@
       #garage-start{width:100%}
     </style>
 
-<script>
-(async () => {
-    try {
-        const response = await fetch(
-            './version.json',
-            { cache: 'no-store' }
-        );
-
-        if (!response.ok) return;
-
-        const { version } = await response.json();
-
-        const url = new URL(window.location.href);
-        const currentVersion = url.searchParams.get('v');
-
-        if (currentVersion !== version) {
-            url.searchParams.set('v', version);
-            window.location.replace(url.toString());
-        }
-    } catch (error) {
-        console.warn('Version check failed:', error);
-    }
-})();
-</script>
-
 </head>
 <body>
 

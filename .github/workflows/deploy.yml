@@ -1,4 +1,3 @@
-
 name: Deploy Game
 
 on:
@@ -18,28 +17,4 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Generate Version
-        run: |
-          echo "{\"version\":\"${GITHUB_SHA}\"}" > version.json
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: .
-
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+    uses: IamMFK/IamMFK/.github/workflows/deploy.yml@v1
