@@ -278,28 +278,32 @@
     
         #drive-status { position:absolute; z-index:3; top:17%; left:10%; right:10%; text-align:center; font-weight:bold; color:#fff; text-shadow:0 2px 4px #000; pointer-events:none; }
         #game-shell { display:contents; }
-        #touch-controls, #touch-pause { display:none; }
-        @media (pointer:coarse) {
-            #game-shell:has(#touch-controls.active) { display:flex; flex-direction:column; align-items:center; direction:ltr; max-width:100%; }
-            #game-shell:has(#touch-controls.active) #game-container { width:min(1200px,100vw,calc((100dvh - 90px) * 1.5)); height:auto; direction:rtl; }
-            #touch-controls.active { display:flex; justify-content:space-between; width:100%; gap:10px; padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
-            .touch-group { display:flex; align-items:stretch; gap:6px; }
-            #touch-controls button, #touch-pause { appearance:none; border:1px solid #546984; background:#23344b; color:#f8fafc; font:700 16px system-ui,sans-serif; touch-action:none; -webkit-tap-highlight-color:transparent; }
-            #touch-controls button { min-width:44px; min-height:52px; padding:0 6px; }
-            #touch-controls button:active, #touch-pause:active { filter:brightness(1.35); }
-            #touch-controls .touch-steering button { width:clamp(44px,15vw,88px); border-radius:13px; font-size:25px; }
-            #touch-controls .touch-gas { width:clamp(54px,19vw,110px); background:#11534a; border-color:#3d9785; border-radius:16px 16px 10px 10px; }
-            #touch-controls .touch-brake { width:clamp(44px,14vw,82px); background:#542c39; border-color:#a85d72; border-radius:9px; }
-            #game-shell:has(#touch-controls.active) #touch-pause { display:inline-grid; place-items:center; pointer-events:auto; flex:0 0 auto; width:44px; height:44px; border-radius:10px; }
+        #touch-controls, #touch-pause, #rotate-notice { display:none; }
+        @media (pointer:coarse) and (orientation:portrait) {
+            #game-shell:has(#touch-controls.active), #game-shell:has(#pause-overlay:not(.hidden)), #game-shell:has(#service-overlay:not(.hidden)) { display:flex; flex-direction:column; align-items:center; width:100%; }
+            #game-shell #game-container:has(~ #touch-controls.active), #game-shell #game-container:has(#pause-overlay:not(.hidden)) { width:min(1200px,100vw,calc((100dvh - clamp(144px,44vw,184px) - env(safe-area-inset-bottom)) * 1.5)); height:auto; aspect-ratio:3/2; }
+            #game-shell #game-container:has(#service-overlay:not(.hidden)) { width:100%; height:100dvh; aspect-ratio:auto; }
+            #touch-controls.active { display:flex; direction:ltr; align-items:center; justify-content:center; width:100%; min-height:calc(clamp(144px,44vw,184px) + env(safe-area-inset-bottom)); padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
+            .touch-stick { position:relative; touch-action:none; width:clamp(128px,40vw,168px); aspect-ratio:1; border:1px solid #546984; border-radius:50%; background:#182b3f; color:#e2e8f0; font:700 13px system-ui,sans-serif; }
+            .touch-stick span { position:absolute; pointer-events:none; }
+            .touch-stick .up { top:4%; left:50%; transform:translateX(-50%); color:#92efc8; }
+            .touch-stick .down { bottom:4%; left:50%; transform:translateX(-50%); color:#ffb7be; }
+            .touch-stick .left,.touch-stick .right { top:50%; transform:translateY(-50%); }
+            .touch-stick .left { left:5%; } .touch-stick .right { right:5%; }
+            .touch-stick .knob { inset:37%; z-index:0; border-radius:50%; background:#487094; border:2px solid #8bb8d8; transform:translate(var(--stick-x,0px),var(--stick-y,0px)); }
+            .touch-stick span:not(.knob) { z-index:1; text-shadow:0 1px 3px #000; }
+            #game-container > #gameCanvas { object-fit:contain; }
+            #game-shell:has(#touch-controls.active) #touch-pause { display:inline-grid; place-items:center; pointer-events:auto; flex:0 0 auto; width:44px; height:44px; border-radius:10px; border:1px solid #546984; background:#23344b; color:#f8fafc; font:700 16px system-ui,sans-serif; touch-action:none; }
+            #service-overlay { padding:8px; }
+            #service-overlay .drive-panel { padding:10px; }
+            #service-overlay h2 { font-size:clamp(16px,5vw,23px); margin:0; }
+            #service-overlay .drive-lead { font-size:12px; line-height:1.45; margin:5px 0 8px; }
+            #service-overlay .service-actions { gap:5px; }
+            #service-overlay .btn { font-size:clamp(11px,3.2vw,15px); line-height:1.25; padding:5px; min-height:36px; margin:0; white-space:normal; }
         }
-        @media (pointer:coarse) and (orientation:landscape) and (min-width:620px) {
-            #game-shell:has(#touch-controls.active) { display:grid; grid-template-columns:clamp(104px,17vw,164px) auto clamp(104px,17vw,164px); align-items:end; width:max-content; max-width:100vw; }
-            #game-shell:has(#touch-controls.active) #game-container { grid-area:1 / 2; width:min(1200px,calc(100vw - 2 * clamp(104px,17vw,164px)),150dvh); }
-            #touch-controls.active { display:contents; }
-            .touch-steering { grid-area:1 / 1; justify-content:center; padding:0 4px max(10px,env(safe-area-inset-bottom)); }
-            .touch-pedals { grid-area:1 / 3; justify-content:center; padding:0 4px max(10px,env(safe-area-inset-bottom)); }
-            #touch-controls .touch-group button { min-height:64px; flex:1 1 0; }
-            #touch-controls .touch-pedals .touch-gas { flex-grow:1.45; }
+        @media (pointer:coarse) and (orientation:landscape) {
+            #game-shell { display:none; }
+            #rotate-notice { display:block; padding:16px; text-align:center; }
         }
         #gameover-overlay .btn { margin:4px; }
 
@@ -375,6 +379,7 @@
 </head>
 <body>
 
+<div id="rotate-notice" role="status">برای بازی، گوشی را عمودی بگیرید.</div>
 <div id="game-shell">
 <div id="game-container">
     <canvas id="gameCanvas" width="1200" height="800"></canvas>
@@ -492,13 +497,8 @@
     </div>
 </div>
 <div id="touch-controls" role="group" aria-label="کنترل رانندگی">
-    <div class="touch-group touch-steering">
-        <button type="button" data-key="ArrowLeft" aria-label="فرمان چپ">←</button>
-        <button type="button" data-key="ArrowRight" aria-label="فرمان راست">→</button>
-    </div>
-    <div class="touch-group touch-pedals">
-        <button type="button" class="touch-brake" data-key="ArrowDown">ترمز</button>
-        <button type="button" class="touch-gas" data-key="ArrowUp">گاز</button>
+    <div class="touch-stick" role="group" aria-label="جوی‌استیک رانندگی">
+        <span class="up">↑ گاز</span><span class="down">↓ ترمز</span><span class="left">← چپ</span><span class="right">راست →</span><span class="knob" aria-hidden="true"></span>
     </div>
 </div>
 </div>
@@ -815,8 +815,9 @@
     const savedKeys = prefs.get('bindings', {});
     const keys = {up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD', ...savedKeys};
     const recordKey = () => `record:${mode}:${selectedDifficulty}:${speedMode}`;
+    const mobileLandscape=matchMedia('(pointer:coarse) and (orientation:landscape)');
     function updateEngine() {
-        const active=gameState==='PLAYING' && !muted && AudioEngine.ctx;
+        const active=gameState==='PLAYING' && !mobileLandscape.matches && !muted && AudioEngine.ctx;
         if (!active && !engineGain) return;
         try {
             if (!engine) {const c=AudioEngine.ctx; engine=c.createOscillator(); engineGain=c.createGain();engine.type='triangle';engineGain.gain.value=0;engine.connect(engineGain);engineGain.connect(c.destination);engine.start();}
@@ -842,13 +843,11 @@
         if(kind==='fix') return Math.ceil(getDifficultyConfig().fuelCost*Math.max(0,100-carHealth)/115);
         return SERVICE_PRICES[kind];
     }
+    const SERVICE_UPGRADE_CAPS={engine:5,handling:4,armor:4};
     function serviceNeeded(kind){
         if(kind==='fuel') return serviceFuelAmount()>.1;
         if(kind==='fix') return carHealth<100;
-        if(kind==='engine') return permanentUpgrades.engine<5;
-        if(kind==='handling') return permanentUpgrades.handling<4;
-        if(kind==='armor') return permanentUpgrades.armor<4;
-        return false;
+        return kind in SERVICE_UPGRADE_CAPS && permanentUpgrades[kind]<SERVICE_UPGRADE_CAPS[kind];
     }
     function performService(kind){
         if(!serviceNeeded(kind)) return;
@@ -862,11 +861,21 @@
     function serviceRefresh() {
         text('service-info',`موجودی: ${Math.floor(money).toLocaleString('fa-IR')} تومان · ${mode==='endless'?'یک مراجعه به هر توقفگاه؛ حداکثر ۴۵ واحد سوخت با پرداخت هزینه.':'خدمات فقط در توقفگاه انجام می‌شوند.'}`);
         const rows=[['service-fuel','fuel','سوخت‌گیری'],['service-fix','fix','تعمیر بدنه'],['service-engine','engine','ارتقای موتور'],['service-handling','handling','ارتقای فرمان'],['service-armor','armor','تقویت بدنه']];
-        let total=0, any=false;
-        for(const [id,kind,label] of rows){const cost=serviceCost(kind),needed=serviceNeeded(kind);if(needed){total+=cost;any=true;}text(id,`${label} · ${needed?cost.toLocaleString('fa-IR')+' تومان':'تکمیل شده'}`);ui(id).disabled=!needed||money<cost;ui(id).onclick=()=>{if(gameState==='SERVICE')performService(kind);};}
+        let total=0;
+        const order=[];
+        for(const [id,kind,label] of rows){const cost=serviceCost(kind),needed=serviceNeeded(kind);if(needed){const count=kind in SERVICE_UPGRADE_CAPS?SERVICE_UPGRADE_CAPS[kind]-permanentUpgrades[kind]:1;order.push([kind,count]);total+=cost*count;}text(id,`${label} · ${needed?cost.toLocaleString('fa-IR')+' تومان':'تکمیل شده'}`);ui(id).disabled=!needed||money<cost;ui(id).onclick=()=>{if(gameState==='SERVICE')performService(kind);};}
         text('service-all',`انجام همه خدمات موردنیاز · ${total.toLocaleString('fa-IR')} تومان`);
-        ui('service-all').disabled=!any||money<total;
-        ui('service-all').onclick=()=>{if(gameState!=='SERVICE'||ui('service-all').disabled)return;money-=total;addServiceFuel();carHealth=100;for(const k of ['engine','handling','armor'])if(serviceNeeded(k))permanentUpgrades[k]++;savePermanentUpgrades();applyPermanentUpgrades();driveAudio('playFuel');serviceRefresh();updateHUD();};
+        ui('service-all').disabled=!order.length||money<total;
+        ui('service-all').onclick=()=>{
+            if(gameState!=='SERVICE'||ui('service-all').disabled||money<total)return;
+            money-=total;
+            for(const [kind,count] of order){
+                if(kind==='fuel')addServiceFuel();
+                else if(kind==='fix')carHealth=100;
+                else permanentUpgrades[kind]+=count;
+            }
+            savePermanentUpgrades();applyPermanentUpgrades();driveAudio('playFuel');serviceRefresh();updateHUD();
+        };
     }
     function openService() {
         if (!serviceReady || gameState!=='PLAYING') return;
@@ -895,7 +904,7 @@
     function randomDrive() { rng = (Math.imul(1664525, rng) + 1013904223) >>> 0; return rng / 4294967296; }
     function text(id, value) { const el = ui(id); if (el.textContent !== String(value)) el.textContent = value; }
     function hint(message, duration=120) { text('drive-status',message); noticeUntil=ticks+duration; }
-    function clearKeys() { for (const key of Object.keys(activeKeys)) delete activeKeys[key]; }
+    function clearKeys() { for (const key of Object.keys(activeKeys)) delete activeKeys[key]; resetSticks(); }
     function driveAudio(event) { if (!muted) { try { AudioEngine[event](); } catch {} } }
     function onFocusLost() {
         //  clearKeys(); if (gameState === 'PLAYING') togglePause(); 
@@ -903,11 +912,36 @@
     window.addEventListener('blur', onFocusLost);
     document.addEventListener('visibilitychange', () => { if (document.hidden) onFocusLost(); });
     ui('touch-pause').onclick = () => togglePause();
-    document.querySelectorAll('[data-key]').forEach(button => {
-        const key = button.dataset.key;
-        button.onpointerdown = e => { e.preventDefault(); button.setPointerCapture(e.pointerId); activeKeys[key] = true; };
-        for (const event of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(event, () => delete activeKeys[key]);
-    });
+    const sticks=Array.from(document.querySelectorAll('.touch-stick'),el=>({el,id:null,x:0,y:0}));
+    function setStick(stick,x,y){
+        stick.x=x;stick.y=y;
+        const r=stick.el.clientWidth*.28;
+        stick.el.style.setProperty('--stick-x',`${x*r}px`);
+        stick.el.style.setProperty('--stick-y',`${y*r}px`);
+    }
+    function resetSticks(){for(const stick of sticks){stick.id=null;setStick(stick,0,0);}}
+    function moveStick(stick,e){
+        const box=stick.el.getBoundingClientRect(),r=box.width*.28;
+        const x=(e.clientX-box.left-box.width/2)/r,y=(e.clientY-box.top-box.height/2)/r;
+        const norm=Math.max(1,Math.hypot(x,y));
+        setStick(stick,x/norm,y/norm);
+    }
+    for(const stick of sticks){
+        stick.el.onpointerdown=e=>{
+            if(stick.id!==null||gameState!=='PLAYING'||mobileLandscape.matches||e.button!==0)return;
+            e.preventDefault();stick.el.setPointerCapture(e.pointerId);stick.id=e.pointerId;moveStick(stick,e);
+        };
+        stick.el.onpointermove=e=>{if(stick.id===e.pointerId)moveStick(stick,e);};
+        for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.el.addEventListener(event,e=>{
+            if(stick.id===e.pointerId){stick.id=null;setStick(stick,0,0);}
+        });
+    }
+    function stickPressed(action){
+        const axis=action==='left'||action==='right'?'x':'y',sign=action==='left'||action==='up'?-1:1;
+        return sticks.reduce((sum,stick)=>sum+stick[axis],0)*sign>.25;
+    }
+    window.addEventListener('blur',resetSticks);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSticks();});
     document.querySelectorAll('.difficulty-card,.car-option').forEach(el => {
         el.tabIndex=0; el.setAttribute('role','button');
         el.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); el.click(); } });
@@ -959,7 +993,7 @@
         const arrows={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
         const idx={up:12,down:13,left:14,right:15}[action];
         const axis=currentPad?.axes?.[idx<14?1:0] ?? 0;
-        return activeKeys[keys[action]] || activeKeys[arrows[action]] || !!currentPad?.buttons[idx]?.pressed || axis*(idx%2===0?-1:1)>.34;
+        return stickPressed(action) || activeKeys[keys[action]] || activeKeys[arrows[action]] || !!currentPad?.buttons[idx]?.pressed || axis*(idx%2===0?-1:1)>.34;
     }
 
     // ==========================================
@@ -1846,7 +1880,9 @@
     // Stable simulation ticks; rendering follows the display independently.
     const stepMs = 1000 / 60;
     let lastFrame = null, buffer = 0, previousState = '';
+    mobileLandscape.addEventListener('change',()=>{lastFrame=null;buffer=0;clearKeys();updateEngine();});
     function gameLoop(now) {
+        if(mobileLandscape.matches){requestAnimationFrame(gameLoop);return;}
         const elapsed = lastFrame === null ? 0 : Math.min(100, now-lastFrame);
         lastFrame = now;
         currentPad=readPad();
