@@ -1,0 +1,10 @@
+
+if [ -n "$VERSIONING_PUSHING_NOTES" ]; then
+    exit 0
+fi
+
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$ROOT/tools/versioning/versioning.ps1" pre-push
+
+exit $?

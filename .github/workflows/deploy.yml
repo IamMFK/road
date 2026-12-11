@@ -5,41 +5,61 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-      - name: Generate Version
-        run: |
-          echo "{\"version\":\"${GITHUB_SHA}\"}" > version.json
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Build Release
+        id: release
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: python tools/versioning/release.py build
 
       - name: Setup Pages
+        if: steps.release.outputs.release == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Artifact
+        if: steps.release.outputs.release == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: dist
 
       - name: Deploy
+        if: steps.release.outputs.release == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Create Version Tag
+        if: steps.release.outputs.release == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/versioning/release.py tag
