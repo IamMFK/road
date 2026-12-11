@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -15,41 +14,31 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Generate Version
+        run: |
+          echo "{\"version\":\"${GITHUB_SHA}\"}" > version.json
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
-
-      - name: Build
-        run: |
-          mkdir dist
-
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='tools/' \
-            --exclude='dist/' \
-            --exclude='README.md' \
-            --exclude='.gitignore' \
-            --exclude='.gitattributes' \
-            ./ dist/
-
-          sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" dist/index.html
-
-          printf '{"version":"%s"}\n' "$GITHUB_SHA" > dist/version.json
 
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: .
 
       - name: Deploy
         id: deployment
