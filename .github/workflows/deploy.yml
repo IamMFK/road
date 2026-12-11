@@ -27,6 +27,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Fetch Release Notes
+        run: |
+          git fetch origin +refs/notes/release-type:refs/notes/release-type
+
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
