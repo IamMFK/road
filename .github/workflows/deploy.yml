@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -24,46 +24,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Fetch Release Notes
-        run: |
-          git fetch origin +refs/notes/release-type:refs/notes/release-type
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.x"
-
-      - name: Build Release
-        id: release
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-        run: python tools/versioning/release.py build
 
       - name: Setup Pages
-        if: steps.release.outputs.release == 'true'
         uses: actions/configure-pages@v5
 
+      - name: Build
+        run: |
+          mkdir dist
+
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='tools/' \
+            --exclude='dist/' \
+            --exclude='README.md' \
+            --exclude='.gitignore' \
+            --exclude='.gitattributes' \
+            ./ dist/
+
+          sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" dist/index.html
+
+          printf '{"version":"%s"}\n' "$GITHUB_SHA" > dist/version.json
+
       - name: Upload Artifact
-        if: steps.release.outputs.release == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
       - name: Deploy
-        if: steps.release.outputs.release == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Create Version Tag
-        if: steps.release.outputs.release == 'true'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python tools/versioning/release.py tag

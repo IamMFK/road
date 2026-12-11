@@ -350,7 +350,32 @@
       .paint-swatch{background:var(--paint);background-color:var(--paint)!important;width:27px;height:27px;border:2px solid #ffffff70;border-radius:50%;cursor:pointer}
       #garage-start{width:100%}
     </style>
+<meta name="build-version" content="__BUILD_VERSION__">
 
+<script>
+(async () => {
+    const currentVersion = document
+        .querySelector('meta[name="build-version"]')
+        .content;
+
+    try {
+        const response = await fetch(
+            `version.json?t=${Date.now()}`,
+            { cache: "no-store" }
+        );
+
+        const { version } = await response.json();
+
+        if (version && version !== currentVersion) {
+            const url = new URL(location.href);
+            url.searchParams.set("v", version);
+            location.replace(url.href);
+        }
+    } catch (error) {
+        console.error("Version check failed:", error);
+    }
+})();
+</script>
 </head>
 <body>
 
