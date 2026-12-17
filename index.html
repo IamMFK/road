@@ -2,8 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Road | جاده</title><style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Road | جاده</title><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=DAK8BEafxIBr3XUiG_fT71SgI5gTXizKIkBCSGr1kxZpishu9P_eSUya22I6IlaYXCZTVfOzljqZCACyt_DPSj5QCZUFA0JoCRBG6Zi_vlCitCd8qVzms8t8zGKVOBibLQsrzpbyRVwa2_UAy7zsQG1dFgADrtr-7tKPZobUvPNeGD6Ya2S-8KjUjdT5f-Ajo6jnIs-ZVfenvjhY8fPNAvCqWORI56oUsCvLnp7fn1Z7mG-iP4kUB-PWH5yu10hZ5SoBeLoJ1SfH-WCZOxP-K_NwmxfmE2CHnG4LRT4lYX2Bkl6WyltreacqRDzLVA4EfaletdxXSr3-XN2ilSOYKjJKg05qR4ZVn6n4eawJ9_AOAH0EOlHp4AU8FZdFkEYswZYQ1GHWpIL-93x5OIQ6u4TUMYnUmuQvs2VEW83jyyFU-flH5ZpjOiV6RQvrDaXTU3kmPQL0XJM_9Ds2dDNnUiSSr7lgqCVax-Jc9MvT6F19y7jM8kWL3l31AFSPciNnqaY_iF-3sN6ZiSNlZUCj1g" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9nYXBncHQuaXIvYXBpL3YxL2NvZGVfaW50ZXJwcmV0ZXIvdjIuN1h4TThtUXZjc1IwZFJQY0pGYThUaE81VFNsakppa3BuSE1kZndnZDhnRjVWdFRRLzdlNTM4NTMyLTcyODYtNGQ0ZC05NmEwLWE3YWEwMjcwNmNmNi9leUoxYzJWeUlqb2lkakl1TjFoNFRUaHRVWFpqYzFJd1pGSlFZMHBHWVRoVWFFODFWRk5zYWtwcGEzQnVTRTFrWm5kblpEaG5SalZXZEZSUklpd2lZMmhoZEY5MGIydGxiaUk2SWpkbE5UTTROVE15TFRjeU9EWXROR1EwWkMwNU5tRXdMV0UzWVdFd01qY3dObU5tTmlJc0ltWnBiR1ZmY0dGMGFDSTZJbWx1WkdWNExtaDBiV3dpZlE6MXhlRnNrOklRSkt0RFhIVDhXVjZ0TUtkdWdtdU9WeUFJemQzWXF4N18xMmt3R3NJVkUvaW5kZXguaHRtbA"/><style>
         * {
             box-sizing: border-box;
             user-select: none;
@@ -278,32 +278,30 @@
     
         #drive-status { position:absolute; z-index:3; top:17%; left:10%; right:10%; text-align:center; font-weight:bold; color:#fff; text-shadow:0 2px 4px #000; pointer-events:none; }
         #game-shell { display:contents; }
-        #touch-controls, #touch-pause, #rotate-notice { display:none; }
-        @media (pointer:coarse) and (orientation:portrait) {
-            #game-shell:has(#touch-controls.active), #game-shell:has(#pause-overlay:not(.hidden)), #game-shell:has(#service-overlay:not(.hidden)) { display:flex; flex-direction:column; align-items:center; width:100%; }
-            #game-shell #game-container:has(~ #touch-controls.active), #game-shell #game-container:has(#pause-overlay:not(.hidden)) { width:min(1200px,100vw,calc((100dvh - clamp(144px,44vw,184px) - env(safe-area-inset-bottom)) * 1.5)); height:auto; aspect-ratio:3/2; }
-            #game-shell #game-container:has(#service-overlay:not(.hidden)) { width:100%; height:100dvh; aspect-ratio:auto; }
-            #touch-controls.active { display:flex; direction:ltr; align-items:center; justify-content:center; width:100%; min-height:calc(clamp(144px,44vw,184px) + env(safe-area-inset-bottom)); padding:6px max(12px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
-            .touch-stick { position:relative; touch-action:none; width:clamp(128px,40vw,168px); aspect-ratio:1; border:1px solid #546984; border-radius:50%; background:#182b3f; color:#e2e8f0; font:700 13px system-ui,sans-serif; }
-            .touch-stick span { position:absolute; pointer-events:none; }
-            .touch-stick .up { top:4%; left:50%; transform:translateX(-50%); color:#92efc8; }
-            .touch-stick .down { bottom:4%; left:50%; transform:translateX(-50%); color:#ffb7be; }
-            .touch-stick .left,.touch-stick .right { top:50%; transform:translateY(-50%); }
-            .touch-stick .left { left:5%; } .touch-stick .right { right:5%; }
-            .touch-stick .knob { inset:37%; z-index:0; border-radius:50%; background:#487094; border:2px solid #8bb8d8; transform:translate(var(--stick-x,0px),var(--stick-y,0px)); }
-            .touch-stick span:not(.knob) { z-index:1; text-shadow:0 1px 3px #000; }
-            #game-container > #gameCanvas { object-fit:contain; }
-            #game-shell:has(#touch-controls.active) #touch-pause { display:inline-grid; place-items:center; pointer-events:auto; flex:0 0 auto; width:44px; height:44px; border-radius:10px; border:1px solid #546984; background:#23344b; color:#f8fafc; font:700 16px system-ui,sans-serif; touch-action:none; }
+        #touch-controls, #touch-pause { display:none; }
+        @media (pointer:coarse) {
+            #game-shell { display:flex; flex-direction:column; width:100%; height:100dvh; min-height:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+            #game-shell #game-container { flex:1 1 0; width:100%; height:auto; min-height:0; aspect-ratio:auto; border:0; border-radius:0; }
+            #touch-controls.active { display:flex; direction:ltr; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; flex:none; }
+            #touch-controls[inert] { visibility:hidden; }
+            .touch-stick,.touch-pedal { touch-action:none; min-height:48px; border:1px solid #546984; border-radius:12px; background:#182b3f; color:#e2e8f0; font:700 14px system-ui,sans-serif; }
+            .touch-stick { position:relative; display:flex; align-items:center; justify-content:space-between; padding:0 10px; width:clamp(105px,38vw,200px); height:54px; }
+            .touch-stick span { pointer-events:none; }
+            .touch-stick .knob { position:absolute; left:calc(50% - 13px); width:26px; height:26px; border-radius:50%; background:#487094; border:2px solid #8bb8d8; transform:translateX(var(--stick-x,0px)); }
+            .touch-pedals { display:flex; gap:6px; direction:rtl; }
+            .touch-pedal { min-width:48px; padding:0 8px; }
+            .touch-pedal[data-held] { background:#487094; }
+            #game-shell:has(#touch-controls.active) #touch-pause { display:inline-grid; place-items:center; pointer-events:auto; flex:0 0 auto; width:44px; height:44px; border-radius:10px; border:1px solid #546984; background:#23344b; color:#f8fafc; font:700 16px system-ui,sans-serif; touch-action:manipulation; }
+            #game-shell #hud { padding:4px 6px; gap:4px; flex-wrap:wrap; }
+            #game-shell #hud .bar-container { width:55px; height:6px; }
+            #game-shell #hud .hud-val { font-size:11px; }
+            #game-shell #hud .hud-label { font-size:9px; }
             #service-overlay { padding:8px; }
             #service-overlay .drive-panel { padding:10px; }
             #service-overlay h2 { font-size:clamp(16px,5vw,23px); margin:0; }
             #service-overlay .drive-lead { font-size:12px; line-height:1.45; margin:5px 0 8px; }
             #service-overlay .service-actions { gap:5px; }
             #service-overlay .btn { font-size:clamp(11px,3.2vw,15px); line-height:1.25; padding:5px; min-height:36px; margin:0; white-space:normal; }
-        }
-        @media (pointer:coarse) and (orientation:landscape) {
-            #game-shell { display:none; }
-            #rotate-notice { display:block; padding:16px; text-align:center; }
         }
         #gameover-overlay .btn { margin:4px; }
 
@@ -354,7 +352,6 @@
 </head>
 <body>
 
-<div id="rotate-notice" role="status">برای بازی، گوشی را عمودی بگیرید.</div>
 <div id="game-shell">
 <div id="game-container">
     <canvas id="gameCanvas" width="1200" height="800"></canvas>
@@ -472,8 +469,12 @@
     </div>
 </div>
 <div id="touch-controls" role="group" aria-label="کنترل رانندگی">
-    <div class="touch-stick" role="group" aria-label="جوی‌استیک رانندگی">
-        <span class="up">↑ گاز</span><span class="down">↓ ترمز</span><span class="left">← چپ</span><span class="right">راست →</span><span class="knob" aria-hidden="true"></span>
+    <div class="touch-stick" role="group" aria-label="فرمان افقی">
+        <span>←</span><span>→</span><span class="knob" aria-hidden="true"></span>
+    </div>
+    <div class="touch-pedals">
+        <button type="button" class="touch-pedal" id="touch-up">جلو</button>
+        <button type="button" class="touch-pedal" id="touch-down">عقب</button>
     </div>
 </div>
 </div>
@@ -745,6 +746,7 @@
     // ==========================================
     // بوم اصلی بازی برای رسم محیط و خودروها
     const canvas = document.getElementById('gameCanvas');
+    const world = Object.freeze({width:1200,height:800});
     const ctx = canvas.getContext('2d');
 
     let gameState = 'START';
@@ -790,9 +792,10 @@
     const savedKeys = prefs.get('bindings', {});
     const keys = {up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD', ...savedKeys};
     const recordKey = () => `record:${mode}:${selectedDifficulty}:${speedMode}`;
-    const mobileLandscape=matchMedia('(pointer:coarse) and (orientation:landscape)');
+    const touchLayout=matchMedia('(pointer:coarse)');
+    const portraitLayout=matchMedia('(orientation:portrait)');
     function updateEngine() {
-        const active=gameState==='PLAYING' && !mobileLandscape.matches && !muted && AudioEngine.ctx;
+        const active=gameState==='PLAYING' && !muted && AudioEngine.ctx;
         if (!active && !engineGain) return;
         try {
             if (!engine) {const c=AudioEngine.ctx; engine=c.createOscillator(); engineGain=c.createGain();engine.type='triangle';engineGain.gain.value=0;engine.connect(engineGain);engineGain.connect(c.destination);engine.start();}
@@ -887,33 +890,46 @@
     window.addEventListener('blur', onFocusLost);
     document.addEventListener('visibilitychange', () => { if (document.hidden) onFocusLost(); });
     ui('touch-pause').onclick = () => togglePause();
-    const sticks=Array.from(document.querySelectorAll('.touch-stick'),el=>({el,id:null,x:0,y:0}));
-    function setStick(stick,x,y){
-        stick.x=x;stick.y=y;
-        const r=stick.el.clientWidth*.28;
-        stick.el.style.setProperty('--stick-x',`${x*r}px`);
-        stick.el.style.setProperty('--stick-y',`${y*r}px`);
+    const steering = document.querySelector('.touch-stick');
+    const pedals = {up:ui('touch-up'),down:ui('touch-down')};
+    const touchIds = {steer:null,up:null,down:null};
+    let rawSteer=0, touchSteering=false;
+    function setSteer(value) {
+        rawSteer=value;
+        steering.style.setProperty('--stick-x',`${value*steering.clientWidth*.28}px`);
     }
-    function resetSticks(){for(const stick of sticks){stick.id=null;setStick(stick,0,0);}}
-    function moveStick(stick,e){
-        const box=stick.el.getBoundingClientRect(),r=box.width*.28;
-        const x=(e.clientX-box.left-box.width/2)/r,y=(e.clientY-box.top-box.height/2)/r;
-        const norm=Math.max(1,Math.hypot(x,y));
-        setStick(stick,x/norm,y/norm);
+    function releaseTouch(action, el) {
+        const id=touchIds[action];
+        touchIds[action]=null;
+        if(id!==null && el.hasPointerCapture(id)) el.releasePointerCapture(id);
+        if(action==='steer') setSteer(0);
+        else el.removeAttribute('data-held');
     }
-    for(const stick of sticks){
-        stick.el.onpointerdown=e=>{
-            if(stick.id!==null||gameState!=='PLAYING'||mobileLandscape.matches||e.button!==0)return;
-            e.preventDefault();stick.el.setPointerCapture(e.pointerId);stick.id=e.pointerId;moveStick(stick,e);
+    function resetSticks() {
+        releaseTouch('steer',steering);
+        for(const [action,el] of Object.entries(pedals)) releaseTouch(action,el);
+        touchSteering=false;
+    }
+    function moveSteer(e) {
+        const box=steering.getBoundingClientRect();
+        setSteer(Math.max(-1,Math.min(1,(e.clientX-box.left-box.width/2)/(box.width*.28))));
+    }
+    for(const [action,el] of Object.entries({steer:steering,...pedals})) {
+        el.onpointerdown=e=>{
+            if(touchIds[action]!==null || gameState!=='PLAYING' || e.button!==0) return;
+            e.preventDefault();
+            el.setPointerCapture(e.pointerId);
+            touchIds[action]=e.pointerId;
+            if(action==='steer'){touchSteering=true;moveSteer(e);}
+            else el.setAttribute('data-held','');
         };
-        stick.el.onpointermove=e=>{if(stick.id===e.pointerId)moveStick(stick,e);};
-        for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.el.addEventListener(event,e=>{
-            if(stick.id===e.pointerId){stick.id=null;setStick(stick,0,0);}
+        for(const event of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(event,e=>{
+            if(touchIds[action]===e.pointerId) releaseTouch(action,el);
         });
     }
-    function stickPressed(action){
-        const axis=action==='left'||action==='right'?'x':'y',sign=action==='left'||action==='up'?-1:1;
-        return sticks.reduce((sum,stick)=>sum+stick[axis],0)*sign>.25;
+    steering.onpointermove=e=>{if(touchIds.steer===e.pointerId) moveSteer(e);};
+    function applyDeadzone(value, deadzone) {
+        return Math.sign(value)*Math.max(0,(Math.abs(value)-deadzone)/(1-deadzone));
     }
     window.addEventListener('blur',resetSticks);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSticks();});
@@ -968,7 +984,7 @@
         const arrows={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
         const idx={up:12,down:13,left:14,right:15}[action];
         const axis=currentPad?.axes?.[idx<14?1:0] ?? 0;
-        return stickPressed(action) || activeKeys[keys[action]] || activeKeys[arrows[action]] || !!currentPad?.buttons[idx]?.pressed || axis*(idx%2===0?-1:1)>.34;
+        return (action in pedals && touchIds[action]!==null) || activeKeys[keys[action]] || activeKeys[arrows[action]] || !!currentPad?.buttons[idx]?.pressed || axis*(idx%2===0?-1:1)>.34;
     }
 
     // ==========================================
@@ -1075,7 +1091,7 @@
         const wide=roadWindow(d,1520,3600,105);
         const lanes=3-narrow+wide;
         const w=GAME_CONFIG.phase2.laneWidth*(1+.075*Math.sin(curve*.00023+(mode==='route'?stage*.85:0)));
-        const center=canvas.width/2+Math.sin(curve*.00042+(mode==='route'?stage*.72:0))*34+Math.sin(curve*.00019)*16+circle*192;
+        const center=world.width/2+Math.sin(curve*.00042+(mode==='route'?stage*.72:0))*34+Math.sin(curve*.00019)*16+circle*192;
         const left=center-w*(1.5-narrow*.42)-wide*w*.33;
         return {left,right:left+lanes*w,w,lanes:Math.max(2,Math.floor(lanes+1e-5)),circle,d,stage};
     }
@@ -1090,7 +1106,7 @@
     // کنترل ماشین با فیزیک و حرکت ۴ جهته
     // کنترل حرکت چهارجهته پژو ۲۰۶ بازیکن
     const CarController = {
-        x: canvas.width / 2,
+        x: world.width / 2,
         y: GAME_CONFIG.phase2.carController.y,
         vx: 0,
         vy: 0,
@@ -1110,7 +1126,15 @@
             if (isActionActive('right')) moveX += 1;
 
             const profile={motorcycle:[1.42,1.23,.82,.31,.17],truck:[.49,.69,.94,.032,.085],van:[.69,.83,.91,.05,.12],coupe:[1.16,1.09,.83,.11,.23],sedan:[.91,.96,.88,.065,.19]}[chosenVehicle];
-            if(profile){
+            if(touchSteering && (!moveX || touchIds.steer!==null)) {
+                const steer=applyDeadzone(rawSteer,.12);
+                const limit=this.maxSpeedX*(profile?.[1] ?? 1);
+                const target=steer*limit;
+                const response=this.accelX*(profile?.[0] ?? 1)*(1+handlingBonus)*(steer ? 1 : 2);
+                this.vx+=Math.max(-response,Math.min(response,target-this.vx));
+                this.tiltAngle+=((profile?.[3] ?? .08)*this.vx/limit-this.tiltAngle)*(profile?.[4] ?? .25);
+                if(touchIds.steer===null && this.vx===0) touchSteering=false;
+            }else if(profile){
                 const [accel,speed,drag,lean,response]=profile;
                 const limit=this.maxSpeedX*speed;
                 if(moveX) this.vx=Math.max(-limit,Math.min(limit,this.vx+moveX*this.accelX*accel*(1+handlingBonus)));
@@ -1150,7 +1174,7 @@
             else if (this.x > maxX) { this.x = maxX; this.vx = 0; }
 
             const minY = this.height / 2 + 30;
-            const maxY = canvas.height - this.height / 2 - 15;
+            const maxY = world.height - this.height / 2 - 15;
             if (this.y < minY) { this.y = minY; this.vy = 0; }
             else if (this.y > maxY) { this.y = maxY; this.vy = 0; }
 
@@ -1248,7 +1272,7 @@
         }
         for(let i=roadHazards.length-1;i>=0;i--){
             const h=roadHazards[i]; h.y+=roadSpeed*1.02; h.x=getLaneCenterX(h.lane,0,h.y);
-            if(h.y>canvas.height+60){roadHazards.splice(i,1);continue;}
+            if(h.y>world.height+60){roadHazards.splice(i,1);continue;}
             if(CarController.invulnerableTimer<=0 && Math.abs(CarController.x-h.x)<(CarController.width/2+h.width/2-2) && Math.abs(CarController.y-h.y)<(CarController.height/2+h.height/2-2)){
                 carHealth=Math.max(0,carHealth-11*getDifficultyConfig().obstacleDamageMultiplier*(1-armorBonus));
                 crashes++;CarController.invulnerableTimer=GAME_CONFIG.phase2.traffic.collisionInvulnerableFrames;
@@ -1338,7 +1362,7 @@
             car.x=Math.max(span.left+car.width/2+4,Math.min(span.right-car.width/2-4,car.x));
             if (!car.passed && car.y > CarController.y + 76) car.passed = true;
 
-            if (car.y < -240 || car.y > canvas.height + GAME_CONFIG.phase2.traffic.despawnY) {
+            if (car.y < -240 || car.y > world.height + GAME_CONFIG.phase2.traffic.despawnY) {
                 trafficCars.splice(i, 1);
                 continue;
             }
@@ -1385,7 +1409,7 @@
                 item.y += Math.sin(angle) * GAME_CONFIG.phase2.pickups.magnetSpeed;
             }
 
-            if (item.y > canvas.height + GAME_CONFIG.phase2.pickups.despawnMargin) {
+            if (item.y > world.height + GAME_CONFIG.phase2.pickups.despawnMargin) {
                 phase2Pickups.splice(i, 1);
                 continue;
             }
@@ -1549,7 +1573,7 @@
         ctx.restore();
     }
     function drawRoadscape(theme){
-        const H=canvas.height,W=canvas.width,k=GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
+        const H=world.height,W=world.width,k=GAME_CONFIG.phase2.phase2DistancePerRoadSpeed;
         const top=roadAtY(0),bottom=roadAtY(H), screen=d=>roadDatum+(phase2Distance-d)/k;
         const verge=ctx.createLinearGradient(0,0,W,H);
         verge.addColorStop(0,theme.ground);verge.addColorStop(1,'#151c25');
@@ -1705,44 +1729,44 @@
         drawRoadscape(theme);
 
         if (phase2Distance>=1850 && phase2Distance<3400 && !stationUsed) {
-            const guide=[];for(let y=112;y<=canvas.height;y+=8)guide.push([getLaneCenterX(laneCount-1,laneCount,y),y]);
+            const guide=[];for(let y=112;y<=world.height;y+=8)guide.push([getLaneCenterX(laneCount-1,laneCount,y),y]);
             roadPoly(guide.map(([cx,y])=>[cx-40,y]).concat([...guide].reverse().map(([cx,y])=>[cx+40,y])),'#22d3ee33');
             ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillStyle='#a5f3fc';ctx.fillText('توقفگاه',getLaneCenterX(laneCount-1,laneCount,116),116);
             if(serviceReady){ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;for(const side of [-1,1]){ctx.beginPath();guide.forEach(([cx,y],i)=>i?ctx.lineTo(cx+side*42,y):ctx.moveTo(cx+side*42,y));ctx.stroke();}}
         }
         if (mode==='route' && stagePhase2===2) {
             ctx.save();
-            const sheen=ctx.createLinearGradient(left,0,right,canvas.height);
+            const sheen=ctx.createLinearGradient(left,0,right,world.height);
             sheen.addColorStop(0,'#94caff22');sheen.addColorStop(.45,'#14233511');sheen.addColorStop(1,'#6ec9ff30');
-            ctx.fillStyle=sheen;ctx.fillRect(left,0,right-left,canvas.height);
+            ctx.fillStyle=sheen;ctx.fillRect(left,0,right-left,world.height);
             for(let layer=0;layer<2;layer++){
                 ctx.strokeStyle=layer?'#d4edff71':'#a5d8ff38';ctx.lineWidth=layer?1.5:1;ctx.beginPath();
                 for(let i=0;i<(layer?65:105);i++){
-                    const speed=(layer?16:8)+(i%7)*.55,y=(i*193+ticks*speed)%canvas.height;
-                    const x=((i*307+i*i*19-y*.26)%canvas.width+canvas.width)%canvas.width;
+                    const speed=(layer?16:8)+(i%7)*.55,y=(i*193+ticks*speed)%world.height;
+                    const x=((i*307+i*i*19-y*.26)%world.width+world.width)%world.width;
                     ctx.moveTo(x,y);ctx.lineTo(x-5-layer*4,y+16+layer*16+i%9);
                 }ctx.stroke();
             }
             for(let i=0;i<28;i++){
-                const t=(ticks+i*7)%34,p=t/34,x=left+((i*73+i*i*11)%(right-left)),y=(i*71)%canvas.height;
+                const t=(ticks+i*7)%34,p=t/34,x=left+((i*73+i*i*11)%(right-left)),y=(i*71)%world.height;
                 ctx.strokeStyle=`rgba(168,218,255,${(1-p)*.29})`;ctx.beginPath();ctx.ellipse(x,y,1+p*9,1+p*4,0,0,Math.PI*2);ctx.stroke();
             }
             ctx.restore();
         }
         if([3,9,12].includes(stagePhase2)){ 
             ctx.save();const light=ctx.createRadialGradient(CarController.x,CarController.y-90,55,CarController.x,CarController.y-90,580);
-            light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+            light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,world.width,world.height);ctx.restore();
         }
         {
             const rainy=[2,8].includes(stagePhase2), snowy=stagePhase2===10;
             if(rainy){
                 ctx.save();ctx.strokeStyle='#c8e7ff66';ctx.lineWidth=1;
-                for(let i=0;i<115;i++){const x=(i*173+Math.sin(i*4.1)*22+ticks*(7+(i%5)) )%canvas.width;const y=(i*97+ticks*(12+(i%4)*2))%canvas.height;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15+(i%4)*3);ctx.stroke();}
+                for(let i=0;i<115;i++){const x=(i*173+Math.sin(i*4.1)*22+ticks*(7+(i%5)) )%world.width;const y=(i*97+ticks*(12+(i%4)*2))%world.height;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+15+(i%4)*3);ctx.stroke();}
                 ctx.restore();
             } else if(snowy){
-                ctx.save();for(let i=0;i<78;i++){const drift=Math.sin(ticks*.012+i*1.7)*13;const x=(i*149+drift+ticks*(.35+(i%3)*.12))%canvas.width;const y=(i*113+ticks*(1.2+(i%4)*.32))%canvas.height;const r=1+(i%3)*.65;ctx.fillStyle=`rgba(255,255,255,${.45+(i%4)*.12})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}ctx.restore();
+                ctx.save();for(let i=0;i<78;i++){const drift=Math.sin(ticks*.012+i*1.7)*13;const x=(i*149+drift+ticks*(.35+(i%3)*.12))%world.width;const y=(i*113+ticks*(1.2+(i%4)*.32))%world.height;const r=1+(i%3)*.65;ctx.fillStyle=`rgba(255,255,255,${.45+(i%4)*.12})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}ctx.restore();
             }
-            if([3,9,12].includes(stagePhase2)){ctx.save();const light=ctx.createRadialGradient(CarController.x,CarController.y-90,55,CarController.x,CarController.y-90,580);light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+            if([3,9,12].includes(stagePhase2)){ctx.save();const light=ctx.createRadialGradient(CarController.x,CarController.y-90,55,CarController.x,CarController.y-90,580);light.addColorStop(0,'#06112000');light.addColorStop(1,'#06112070');ctx.fillStyle=light;ctx.fillRect(0,0,world.width,world.height);ctx.restore();}
         }
         // رسم آیتم‌های جاده
         phase2Pickups.forEach(item => {
@@ -1855,9 +1879,62 @@
     // Stable simulation ticks; rendering follows the display independently.
     const stepMs = 1000 / 60;
     let lastFrame = null, buffer = 0, previousState = '';
-    mobileLandscape.addEventListener('change',()=>{lastFrame=null;buffer=0;clearKeys();updateEngine();});
+    function onOrientationChange() {
+        if(!touchLayout.matches) return;
+        lastFrame=null;buffer=0;clearKeys();
+        if(gameState==='PLAYING') togglePause();
+        updateEngine();
+    }
+    portraitLayout.addEventListener('change',onOrientationChange);
+    screen.orientation?.addEventListener?.('change',onOrientationChange);
+
+    let camera=null;
+    function prepareView() {
+        const mobile=touchLayout.matches;
+        const dpr=mobile ? Math.min(window.devicePixelRatio || 1,3) : 1;
+        const width=mobile ? Math.max(1,Math.round(canvas.clientWidth*dpr)) : world.width;
+        const height=mobile ? Math.max(1,Math.round(canvas.clientHeight*dpr)) : world.height;
+        if(canvas.width!==width) canvas.width=width;
+        if(canvas.height!==height) canvas.height=height;
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.clearRect(0,0,width,height);
+        if(!mobile){camera=null;return;}
+
+        // Frame the road, not the player's steering. Sample all upcoming rows.
+        let left=Infinity,right=-Infinity;
+        for(let y=0;y<=world.height;y+=8){
+            const bounds=roadShape(y);
+            left=Math.min(left,bounds.left);
+            right=Math.max(right,bounds.right);
+        }
+        const center=(left+right)/2;
+        const span=Math.min(world.width,right-left+48);
+        const forwardView=Math.min(world.height,650+Math.max(0,throttle)*230);
+        const scale=Math.min(width/span,height/forwardView);
+        const key=`${width}:${height}`;
+        if(!camera || camera.key!==key) camera={key,x:center,scale};
+        else {
+            camera.x+=(center-camera.x)*.12;
+            camera.scale=Math.min(scale,camera.scale+(scale-camera.scale)*.10);
+        }
+        const half=width/(2*camera.scale);
+        const minCenter=right+12-half,maxCenter=left-12+half;
+        const x=minCenter<=maxCenter ? Math.max(minCenter,Math.min(maxCenter,camera.x)) : center;
+        const visibleHeight=height/camera.scale;
+        const bottom=Math.min(world.height,Math.max(visibleHeight,CarController.y+CarController.height/2+54));
+        const top=Math.max(0,bottom-visibleHeight);
+        ctx.setTransform(camera.scale,0,0,camera.scale,width/2-x*camera.scale,(height-world.height*camera.scale>0 ? (height-world.height*camera.scale)/2 : 0)-top*camera.scale);
+    }
+    let labeledSpeedMode;
     function gameLoop(now) {
-        if(mobileLandscape.matches){requestAnimationFrame(gameLoop);return;}
+        const driving=gameState==='PLAYING', paused=gameState==='PAUSED';
+        ui('touch-controls').classList.toggle('active',driving||paused);
+        ui('touch-controls').inert=paused;
+        if(labeledSpeedMode!==speedMode){
+            pedals.up.textContent=speedMode?'گاز':'جلو';
+            pedals.down.textContent=speedMode?'ترمز':'عقب';
+            labeledSpeedMode=speedMode;
+        }
         const elapsed = lastFrame === null ? 0 : Math.min(100, now-lastFrame);
         lastFrame = now;
         currentPad=readPad();
@@ -1871,14 +1948,19 @@
                 updateParticles();
                 screenShake *= .88;
             }
+        } else {
+            buffer=0;
+            if(state==='START' || state==='CAR_SELECTION') camera=null;
+        }
+        if(state==='PLAYING' || (touchLayout.matches && state==='PAUSED')) {
+            prepareView();
             ctx.save();
-            if (screenShake > .5) ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);
+            if (state==='PLAYING' && screenShake > .5) ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);
             drawPhase2();
             drawParticles();
-            updateHUD();
+            if(state==='PLAYING') updateHUD();
             ctx.restore();
-        } else buffer = 0;
-        ui('touch-controls').classList.toggle('active',gameState==='PLAYING');
+        }
         ui('enter-service').classList.toggle('hidden',gameState!=='PLAYING'||!serviceReady);
         previousState = gameState;
         requestAnimationFrame(gameLoop);
